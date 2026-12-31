@@ -63,7 +63,7 @@ def log(message: str) -> None:
 
 
 def latest_release(repo: str) -> dict:
-    request = urllib.request.Request(API.format(repo=repo), headers={"User-Agent": "swg-infinity-linux"})
+    request = urllib.request.Request(API.format(repo=repo), headers={"User-Agent": "swg-ghosts-linux"})
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.load(response)
 

@@ -102,7 +102,7 @@ def fetch_icon(url: str, target: str) -> str:
     try:
         if not path.is_file():
             path.parent.mkdir(parents=True, exist_ok=True)
-            request = urllib.request.Request(url, headers={"User-Agent": "swg-infinity-linux"})
+            request = urllib.request.Request(url, headers={"User-Agent": "swg-ghosts-linux"})
             with urllib.request.urlopen(request, timeout=15) as response:
                 data = response.read(MAX_ICON_BYTES + 1)
             if len(data) > MAX_ICON_BYTES:

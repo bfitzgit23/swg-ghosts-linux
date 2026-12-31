@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Remove the SWG Infinity game entry and its config from Lutris."""
+"""Remove the SWG Ghosts game entry and its config from Lutris."""
 
 import argparse
 import sqlite3

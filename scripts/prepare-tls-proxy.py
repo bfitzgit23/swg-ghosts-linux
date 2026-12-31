@@ -110,7 +110,7 @@ def main() -> None:
                 "-days",
                 "3650",
                 "-subj",
-                "/CN=SWG Infinity Local TLS CA",
+                "/CN=SWG Ghosts Local TLS CA",
                 "-addext",
                 "basicConstraints=critical,CA:TRUE",
                 "-addext",
@@ -154,8 +154,8 @@ def main() -> None:
             server_ok = (
                 verify.returncode == 0
                 and key_check.returncode == 0
-                and "DNS:updater.swginfinity.com" in sans_result.stdout
-                and "DNS:api2.swginfinity.com" in sans_result.stdout
+                and "DNS:swg-ghosts.online" in sans_result.stdout
+                and "DNS:212.28.185.14.sslip.io" in sans_result.stdout
                 and "DNS:repo.steampowered.com" in sans_result.stdout
             )
 
@@ -166,7 +166,7 @@ def main() -> None:
             "extendedKeyUsage=serverAuth\n"
             "subjectKeyIdentifier=hash\n"
             "authorityKeyIdentifier=keyid,issuer\n"
-            "subjectAltName=DNS:updater.swginfinity.com,DNS:api2.swginfinity.com,DNS:repo.steampowered.com\n",
+            "subjectAltName=DNS:swg-ghosts.online,DNS:212.28.185.14.sslip.io,DNS:repo.steampowered.com\n",
             encoding="utf-8",
         )
         run(
@@ -178,7 +178,7 @@ def main() -> None:
                 "rsa:2048",
                 "-nodes",
                 "-subj",
-                "/CN=updater.swginfinity.com",
+                "/CN=swg-ghosts.online",
                 "-keyout",
                 str(server_key),
                 "-out",

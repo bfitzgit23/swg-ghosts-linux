@@ -5,6 +5,20 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Changed
+
+- Adapted the setup tool to SWG Ghosts (Launcher v3.1.0, `swg-ghosts.online`):
+  new command name `swg-ghosts`, paths under `~/Games/swg-ghosts` and
+  `drive_c/SWGGhosts`, Lutris slug `swg-ghosts`.
+- Supports all Ghosts Launcher versions: Pre-CU, Pre-CU Test Center, CU
+  (Holocore) and NGE. `sync` synchronizes every version into
+  `drive_c/Ghosts/{PreCU,TestCenter,CU,NGE}`, reuses matching files from
+  existing installs in `/mnt/games`, and seeds the launcher settings so the
+  launcher finds the folders.
+- The local TLS proxy and its certificate now allow `swg-ghosts.online` and
+  `212.28.185.14.sslip.io`.
+- README banner uses the SWG Ghosts picture from `swg-ghosts.online`.
+
 ## v2.5.0 - 2026-12-26
 
 ### Added
@@ -51,7 +65,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- New command `hide-clutter` (and `./bin/swg-infinity hide-clutter`) hides Wine's built-in helper entries (WordPad, Minesweeper, Help, Regedit, Notepad, ...) from the application menu by setting `NoDisplay=true`. User-level Wine-generated entries are edited in place; system-wide entries get a shadowing override in `~/.local/share/applications/`. Nothing is deleted.
+- New command `hide-clutter` (and `./bin/swg-ghosts hide-clutter`) hides Wine's built-in helper entries (WordPad, Minesweeper, Help, Regedit, Notepad, ...) from the application menu by setting `NoDisplay=true`. User-level Wine-generated entries are edited in place; system-wide entries get a shadowing override in `~/.local/share/applications/`. Nothing is deleted.
 
 ## v2.4.1 - 2026-12-26
 
@@ -64,8 +78,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Desktop entry: setup and update now create (or refresh)
-  `~/.local/share/applications/swg-infinity.desktop` and install the launcher
-  icon, so SWG Infinity appears in the application menu. Icon download is
+  `~/.local/share/applications/swg-ghosts.desktop` and install the launcher
+  icon, so SWG Ghosts appears in the application menu. Icon download is
   best-effort and never fails setup.
 - Security documentation: new `SECURITY.md` / `SECURITY.de.md` describing the
   local TLS proxy, download verification, data and key locations, immutable

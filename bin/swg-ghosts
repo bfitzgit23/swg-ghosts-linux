@@ -6,7 +6,7 @@ SCRIPT_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 # shellcheck source=../scripts/lib/common.sh
 source "${SCRIPT_DIR}/../scripts/lib/common.sh"
 
-TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/swg-infinity.XXXXXX")"
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/swg-ghosts.XXXXXX")"
 readonly TMP_DIR
 SWG_TLS_PROXY_PID=""
 
@@ -21,20 +21,20 @@ trap cleanup EXIT
 
 usage() {
   cat <<'EOF'
-Usage: ./bin/swg-infinity <command>
+Usage: ./bin/swg-ghosts <command>
 
 Commands:
   setup      Set up system packages, SWG-Proton, UMU, prefix, launcher, WebView2, game files, and Lutris
   update     Check the runner, update the launcher, WebView2, game files and Lutris configuration
-  start      Start SWG Infinity through Lutris
+  start      Start SWG Ghosts through Lutris
   scale      Show or change launcher scaling (e.g. scale 1.5, scale reset)
   hide-clutter  Hide Wine's built-in helper entries (WordPad, Minesweeper, ...)
                  from the application menu
   version    Show the installed version
   self-update Update this tool using git pull
   uninstall  Remove everything (options: --yes, --keep-prefix, --keep-cache)
-  steam-add  Add SWG Infinity to Steam as a non-Steam game (offers to close and restart Steam)
-  sync       Synchronize SWG Live files using Linux curl
+  steam-add  Add SWG Ghosts to Steam as a non-Steam game (offers to close and restart Steam)
+  sync [ver] Synchronize SWG Ghosts game files for all versions (precu, tc, cu, nge) using Linux curl
   doctor     Check installation and configuration
   check      Only check prerequisites, without making changes
   help       Show this help
@@ -160,7 +160,7 @@ install_packages_fedora_atomic() {
   log "Layering packages on the immutable system: ${missing_packages[*]}"
   run_as_root rpm-ostree install --idempotent --allow-inactive "${missing_packages[@]}"
   log "The layered packages become active after a reboot."
-  log "Reboot now and run './bin/swg-infinity setup' again."
+  log "Reboot now and run './bin/swg-ghosts setup' again."
   exit 0
 }
 
@@ -398,7 +398,7 @@ initialize_prefix() {
   local umu_run
   umu_run="$(find_umu_run || true)"
   if [[ -z "${umu_run}" ]]; then
-    die "UMU runtime not found (looked for ${SWG_UMU_RUN} and 'umu-run' in PATH). Run './bin/swg-infinity setup' to install it, or install it manually (see README)."
+    die "UMU runtime not found (looked for ${SWG_UMU_RUN} and 'umu-run' in PATH). Run './bin/swg-ghosts setup' to install it, or install it manually (see README)."
   fi
   [[ -x "${SWG_RUNNER_DIR}/proton" && -x "${SWG_WINE_BIN}" && -x "${SWG_WINESERVER_BIN}" ]] \
     || die "The ${SWG_WINE_VERSION} runner is incomplete: ${SWG_RUNNER_DIR}. Run setup again."
@@ -442,17 +442,23 @@ install_launcher() {
   fi
 
   require_command 7z
+  mkdir -p "${SWG_STATE_DIR}"
 
-  log "Extracting the Infinity Launcher ..."
-  local target="${SWG_PREFIX}/drive_c/SWGInfinity"
+  log "Extracting the Ghosts Launcher ..."
+  local target="${SWG_PREFIX}/drive_c/SWGGhosts"
   local extraction="${TMP_DIR}/launcher"
-  mkdir -p "${extraction}" "${target}/anticheat"
-  7z x "${SWG_LAUNCHER_CACHE}" "-o${extraction}" -y \
-    "infinity-launcher.exe" "anticheat/*" >/dev/null
-  install -m 0755 "${extraction}/infinity-launcher.exe" "${target}/infinity-launcher.exe"
-  install -m 0755 "${extraction}/anticheat/"* "${target}/anticheat/"
+  rm -rf -- "${extraction}" "${target}"
+  mkdir -p "${extraction}" "${target}"
+  # The Ghosts Launcher setup is an NSIS installer with an Electron app-64.7z.
+  7z x "${SWG_LAUNCHER_CACHE}" "-o${extraction}" -y >/dev/null \
+    || die "Could not unpack the Ghosts Launcher setup."
+  [[ -f "${extraction}/\$PLUGINSDIR/app-64.7z" ]] \
+    || die "The Ghosts Launcher setup has an unexpected layout."
+  7z x "${extraction}/\$PLUGINSDIR/app-64.7z" "-o${target}" -y >/dev/null \
+    || die "Could not extract the Ghosts Launcher application."
+  chmod +x "${SWG_LAUNCHER_EXE}" 2>/dev/null || true
 
-  [[ -x "${SWG_LAUNCHER_EXE}" ]] \
+  [[ -f "${SWG_LAUNCHER_EXE}" ]] \
     || die "The launcher was not extracted to ${SWG_LAUNCHER_EXE}."
   printf '%s\n' "${downloaded_hash}" > "${SWG_LAUNCHER_HASH}"
 }
@@ -499,13 +505,13 @@ configure_lutris() {
 
   lutris --list-games --json 2>/dev/null \
     | jq -e --arg slug "${SWG_LUTRIS_GAME_SLUG}" 'any(.[]; .slug == $slug)' >/dev/null \
-    || die "SWG Infinity was not registered in Lutris."
+    || die "SWG Ghosts was not registered in Lutris."
 }
 
 install_user_command() {
   local command_dir="${HOME}/.local/bin"
-  local command_path="${command_dir}/swg-infinity"
-  local target="${SWG_PROJECT_DIR}/bin/swg-infinity"
+  local command_path="${command_dir}/swg-ghosts"
+  local target="${SWG_PROJECT_DIR}/bin/swg-ghosts"
 
   mkdir -p "${command_dir}"
   if [[ -L "${command_path}" && "$(readlink "${command_path}")" == "${target}" ]]; then
@@ -519,15 +525,15 @@ install_user_command() {
   log "Start from any directory with: ${command_path} start"
 }
 
-# Create (or refresh) a desktop entry so SWG Infinity shows up in the
+# Create (or refresh) a desktop entry so SWG Ghosts shows up in the
 # application menu. Best-effort: a missing icon or desktop database never
 # fails setup.
 install_desktop_entry() {
   local data_home="${XDG_DATA_HOME:-${HOME}/.local/share}"
   local apps_dir="${data_home}/applications"
   local icons_dir="${data_home}/icons/hicolor/256x256/apps"
-  local desktop_file="${apps_dir}/swg-infinity.desktop"
-  local icon_path="${icons_dir}/swg-infinity.png"
+  local desktop_file="${apps_dir}/swg-ghosts.desktop"
+  local icon_path="${icons_dir}/swg-ghosts.png"
 
   mkdir -p "${apps_dir}" "${icons_dir}"
 
@@ -538,14 +544,14 @@ install_desktop_entry() {
   fi
 
   local icon_name="applications-games"
-  [[ -f "${icon_path}" ]] && icon_name="swg-infinity"
+  [[ -f "${icon_path}" ]] && icon_name="swg-ghosts"
 
-  local exec_path="${SWG_PROJECT_DIR}/bin/swg-infinity"
+  local exec_path="${SWG_PROJECT_DIR}/bin/swg-ghosts"
   cat > "${desktop_file}" <<EOF
 [Desktop Entry]
 Type=Application
-Name=SWG Infinity
-Comment=Launch SWG Infinity on Linux
+Name=SWG Ghosts
+Comment=Launch SWG Ghosts on Linux
 Exec=${exec_path} start
 Icon=${icon_name}
 Terminal=false
@@ -639,8 +645,8 @@ setup() {
   run_step "Set up the Proton runner" install_proton
   run_step "Install UMU" install_umu
   run_step "Create Wine prefix" initialize_prefix
-  run_step "Download Infinity Launcher" download_launcher
-  run_step "Install Infinity Launcher" install_launcher
+  run_step "Download Ghosts Launcher" download_launcher
+  run_step "Install Ghosts Launcher" install_launcher
   run_step "Set up WebView2 runtime" install_webview2
   run_step "Synchronize SWG game files" sync_game
   run_step "Create Lutris entry" configure_lutris
@@ -655,8 +661,8 @@ update() {
   run_step "Check Proton runner" install_proton
   run_step "Install UMU" install_umu
   run_step "Check Wine prefix" initialize_prefix
-  run_step "Download Infinity Launcher" download_launcher
-  run_step "Install Infinity Launcher" install_launcher
+  run_step "Download Ghosts Launcher" download_launcher
+  run_step "Install Ghosts Launcher" install_launcher
   run_step "Check WebView2 runtime" install_webview2
   run_step "Synchronize SWG game files" sync_game
   run_step "Update Lutris entry" configure_lutris
@@ -668,8 +674,11 @@ sync_game() {
   require_command python3
   ensure_dirs
   python3 "${SWG_PROJECT_DIR}/scripts/sync-game.py" \
-    "${SWG_PREFIX}/drive_c/SWG Infinity/Live" \
-    "${SWG_CACHE_DIR}/game"
+    --version "${1:-all}" \
+    --target-root "${SWG_GAME_ROOT}" \
+    --cache "${SWG_CACHE_DIR}/game"
+  python3 "${SWG_PROJECT_DIR}/scripts/seed-launcher-settings.py" \
+    "${SWG_PREFIX}" "${SWG_GAME_ROOT}"
 }
 
 ask_yes_no() {
@@ -686,9 +695,9 @@ ask_yes_no() {
     fi
   fi
   if [[ "${dialog}" == kdialog ]]; then
-    kdialog --title "SWG Infinity" --yesno "${question}"
+    kdialog --title "SWG Ghosts" --yesno "${question}"
   elif [[ "${dialog}" == zenity ]]; then
-    zenity --question --no-markup --title "SWG Infinity" --text "${question}"
+    zenity --question --no-markup --title "SWG Ghosts" --text "${question}"
   elif [[ -t 0 ]]; then
     local answer
     read -r -p "${question} [y/N] " answer
@@ -712,7 +721,7 @@ check_for_update() {
 
   local changes
   changes="$(git -C "${SWG_PROJECT_DIR}" --no-pager log --format='- %s' -n 5 'HEAD..@{u}')"
-  if ask_yes_no "An update for SWG Infinity Linux setup is available (${behind} new change(s)):
+  if ask_yes_no "An update for SWG Ghosts Linux setup is available (${behind} new change(s)):
 
 ${changes}
 
@@ -721,7 +730,7 @@ Update now?"; then
       || { warn "Update failed; starting with the current version."; return 0; }
     log "Updated. Restarting ..."
     rm -rf -- "${TMP_DIR}"
-    SWG_SKIP_UPDATE_CHECK=1 exec "${SWG_PROJECT_DIR}/bin/swg-infinity" start
+    SWG_SKIP_UPDATE_CHECK=1 exec "${SWG_PROJECT_DIR}/bin/swg-ghosts" start
   fi
 }
 
@@ -731,7 +740,7 @@ Update now?"; then
 # alive until the launcher itself exits, otherwise it dies mid-download.
 # Overridable for tests: SWG_LAUNCHER_PROCESS_PATTERN, SWG_PROXY_GRACE_SECONDS.
 wait_for_launcher_exit() {
-  local pattern="${SWG_LAUNCHER_PROCESS_PATTERN:-infinity-launcher\.exe}"
+  local pattern="${SWG_LAUNCHER_PROCESS_PATTERN:-Ghosts Launcher\.exe}"
   local grace="${SWG_PROXY_GRACE_SECONDS:-120}"
   local waited=0
   while ((waited < grace)); do
@@ -750,7 +759,7 @@ wait_for_launcher_exit() {
 start() {
   check_for_update
   prefix_is_initialized \
-    || die "Wine prefix is missing or incomplete: ${SWG_PREFIX}. Run './bin/swg-infinity setup' first."
+    || die "Wine prefix is missing or incomplete: ${SWG_PREFIX}. Run './bin/swg-ghosts setup' first."
   require_command lutris
   require_command openssl
   require_command python3
@@ -765,7 +774,7 @@ start() {
   [[ "${#tls_files[@]}" -eq 3 ]] || die "Could not generate TLS proxy data."
   if [[ -n "${SWG_LAUNCHER_SCALE:-}" ]]; then
     python3 "${SWG_PROJECT_DIR}/scripts/set-dpi.py" "${SWG_PREFIX}" "${SWG_LAUNCHER_SCALE}"
-    log "Launcher scaling: ${SWG_LAUNCHER_SCALE} (change: ./bin/swg-infinity scale <value>)"
+    log "Launcher scaling: ${SWG_LAUNCHER_SCALE} (change: ./bin/swg-ghosts scale <value>)"
   fi
   python3 "${SWG_PROJECT_DIR}/scripts/tls-proxy.py" \
     --port "${proxy_port}" \
@@ -781,8 +790,8 @@ start() {
       --proxy "http://127.0.0.1:${proxy_port}" \
       --cacert "${tls_dir}/ca.crt" \
       --max-time 5 \
-      https://updater.swginfinity.com/manifest.json \
-      -o "${TMP_DIR}/manifest.json"; then
+      https://swg-ghosts.online/ \
+      -o "${TMP_DIR}/proxy-check.html"; then
       proxy_ready=true
       break
     fi
@@ -798,7 +807,7 @@ start() {
   if pgrep -u "${EUID}" -f "(^|/)lutris($| )" >/dev/null 2>&1; then
     lutris_already_running=true
   fi
-  log "Starting SWG Infinity through Lutris ..."
+  log "Starting SWG Ghosts through Lutris ..."
   lutris "lutris:rungame/${SWG_LUTRIS_GAME_SLUG}"
   if [[ "${lutris_already_running}" == true ]]; then
     wait_for_launcher_exit
@@ -806,7 +815,7 @@ start() {
 }
 
 version() {
-  printf 'swg-infinity-linux %s\n' "$(swg_version)"
+  printf 'swg-ghosts-linux %s\n' "$(swg_version)"
 }
 
 doctor() {
@@ -862,17 +871,18 @@ doctor() {
 
   python3 "${SWG_PROJECT_DIR}/scripts/sync-game.py" \
     --check-only \
-    "${SWG_PREFIX}/drive_c/SWG Infinity/Live" \
-    "${SWG_CACHE_DIR}/game" \
-    >/dev/null || {
-    warn "SWG Live is incomplete or out of date."
+    --version all \
+    --target-root "${SWG_GAME_ROOT}" \
+    --cache "${SWG_CACHE_DIR}/game" \
+    >/dev/null 2>&1 || {
+    warn "SWG Ghosts game files are incomplete or out of date (run './bin/swg-ghosts sync')."
     failures=$((failures + 1))
   }
 
   if command -v lutris >/dev/null 2>&1; then
     if ! lutris --list-games --json 2>/dev/null \
       | jq -e --arg slug "${SWG_LUTRIS_GAME_SLUG}" 'any(.[]; .slug == $slug)' >/dev/null; then
-      warn "SWG Infinity is not registered in Lutris."
+      warn "SWG Ghosts is not registered in Lutris."
       failures=$((failures + 1))
     fi
   fi
@@ -956,15 +966,15 @@ steam_add() {
   require_command python3
   stop_steam || die "Steam is still running. Please exit Steam completely and run the command again."
   python3 "${SWG_PROJECT_DIR}/scripts/steam-add.py" \
-    --name "SWG Infinity" \
-    --exe "${SWG_PROJECT_DIR}/bin/swg-infinity" \
+    --name "SWG Ghosts" \
+    --exe "${SWG_PROJECT_DIR}/bin/swg-ghosts" \
     --start-dir "${SWG_PROJECT_DIR}" \
     --launch-options "start" \
     --icon-url "${SWG_STEAM_ICON_URL}" \
     --icon-cache "${SWG_STATE_DIR}/steam-icon.png" \
     --artwork "${SWG_PROJECT_DIR}/docs/steam-artwork.png"
   restart_steam
-  log "Done. Start Steam: SWG Infinity is in the library (check 'Non-Steam' / All Games if needed)."
+  log "Done. Start Steam: SWG Ghosts is in the library (check 'Non-Steam' / All Games if needed)."
 }
 
 uninstall() {
@@ -980,11 +990,11 @@ uninstall() {
 
   log "The following will be removed:"
   log "  - Lutris entry and configuration (${SWG_LUTRIS_GAME_SLUG})"
-  log "  - Steam shortcut \"SWG Infinity\" (if present; Steam is closed and restarted)"
+  log "  - Steam shortcut \"SWG Ghosts\" (if present; Steam is closed and restarted)"
   log "  - Runner: ${SWG_RUNNER_DIR}"
   log "  - WebView2 runtime: ${SWG_WEBVIEW2_DIR}"
   log "  - State and local TLS certificates: ${SWG_STATE_DIR}"
-  log "  - User command: ${HOME}/.local/bin/swg-infinity (if created by this installation)"
+  log "  - User command: ${HOME}/.local/bin/swg-ghosts (if created by this installation)"
   [[ "${keep_prefix}" == true ]] \
     || log "  - Wine prefix including game files: ${SWG_PREFIX}"
   [[ "${keep_cache}" == true ]] \
@@ -1006,19 +1016,19 @@ uninstall() {
     "$(lutris_config_games_dir)" \
     "${SWG_LUTRIS_GAME_SLUG}"
 
-  if python3 "${SWG_PROJECT_DIR}/scripts/steam-add.py" --name "SWG Infinity" --exists; then
+  if python3 "${SWG_PROJECT_DIR}/scripts/steam-add.py" --name "SWG Ghosts" --exists; then
     if stop_steam yes; then
-      python3 "${SWG_PROJECT_DIR}/scripts/steam-add.py" --name "SWG Infinity" --remove
+      python3 "${SWG_PROJECT_DIR}/scripts/steam-add.py" --name "SWG Ghosts" --remove
       restart_steam
     else
-      warn "Steam could not be closed: shortcut not removed. Exit Steam and repeat './bin/swg-infinity uninstall --yes --keep-prefix --keep-cache'."
+      warn "Steam could not be closed: shortcut not removed. Exit Steam and repeat './bin/swg-ghosts uninstall --yes --keep-prefix --keep-cache'."
     fi
   fi
 
   rm -rf -- "${SWG_RUNNER_DIR}" "${SWG_WEBVIEW2_DIR}" "${SWG_STATE_DIR}"
-  if [[ -L "${HOME}/.local/bin/swg-infinity" ]] &&
-    [[ "$(readlink "${HOME}/.local/bin/swg-infinity")" == "${SWG_PROJECT_DIR}/bin/swg-infinity" ]]; then
-    rm -- "${HOME}/.local/bin/swg-infinity"
+  if [[ -L "${HOME}/.local/bin/swg-ghosts" ]] &&
+    [[ "$(readlink "${HOME}/.local/bin/swg-ghosts")" == "${SWG_PROJECT_DIR}/bin/swg-ghosts" ]]; then
+    rm -- "${HOME}/.local/bin/swg-ghosts"
   fi
   if [[ "${keep_prefix}" != true ]]; then
     case "${SWG_PREFIX}" in
@@ -1027,7 +1037,7 @@ uninstall() {
     rm -rf -- "${SWG_PREFIX}"
   fi
   [[ "${keep_cache}" == true ]] || rm -rf -- "${SWG_CACHE_DIR}"
-  rmdir --ignore-fail-on-non-empty "${SWG_XDG_DATA_HOME}/swg-infinity" 2>/dev/null || true
+  rmdir --ignore-fail-on-non-empty "${SWG_XDG_DATA_HOME}/swg-ghosts" 2>/dev/null || true
   log "Uninstall complete. System packages (Lutris, etc.) remain installed."
   log "UMU (${SWG_UMU_RUN}) and the Steam runtime remain in place; Lutris shares them."
 }
@@ -1053,7 +1063,7 @@ self_update() {
   else
     log "Updated to $(git rev-parse --short HEAD). Changes:"
     git --no-pager log --oneline "${before}..${after}"
-    log "Then, if needed, run './bin/swg-infinity update' to update the runner, launcher, and configuration."
+    log "Then, if needed, run './bin/swg-ghosts update' to update the runner, launcher, and configuration."
   fi
   # The script may have changed; do not continue reading it.
   exit 0
@@ -1069,8 +1079,8 @@ scale() {
     else
       log "No scaling set (default, 1.0)."
     fi
-    log "Change:      ./bin/swg-infinity scale 1.5   (e.g. 1.25, 1.5, 2.0)"
-    log "Reset:        ./bin/swg-infinity scale reset"
+    log "Change:      ./bin/swg-ghosts scale 1.5   (e.g. 1.25, 1.5, 2.0)"
+    log "Reset:        ./bin/swg-ghosts scale reset"
     return
   fi
 
@@ -1084,7 +1094,7 @@ scale() {
       log "No scaling override was set."
     fi
     if [[ -d "${SWG_PREFIX}" ]]; then
-      if ! pgrep -u "${EUID}" -f 'infinity-launcher|wineserver' >/dev/null; then
+      if ! pgrep -u "${EUID}" -f 'Ghosts Launcher|wineserver' >/dev/null; then
         python3 "${SWG_PROJECT_DIR}/scripts/set-dpi.py" "${SWG_PREFIX}" 1.0
       else
         warn "The launcher is running; close it and run 'scale reset' again to restore 96 DPI."
@@ -1094,7 +1104,7 @@ scale() {
     return
   fi
   [[ "${value}" =~ ^[0-9]+(\.[0-9]+)?$ ]] \
-    || die "Invalid value '${value}'. Example: ./bin/swg-infinity scale 1.5"
+    || die "Invalid value '${value}'. Example: ./bin/swg-ghosts scale 1.5"
   python3 -c "import sys; v=float(sys.argv[1]); sys.exit(0 if 1.0 <= v <= 5.0 else 1)" "${value}" \
     || die "The value must be between 1.0 and 5.0."
 
@@ -1105,7 +1115,7 @@ scale() {
     printf 'SWG_LAUNCHER_SCALE=%s\n' "${value}" >> "${env_file}"
   fi
 
-  if [[ -d "${SWG_PREFIX}" ]] && ! pgrep -u "${EUID}" -f 'infinity-launcher|wineserver' >/dev/null; then
+  if [[ -d "${SWG_PREFIX}" ]] && ! pgrep -u "${EUID}" -f 'Ghosts Launcher|wineserver' >/dev/null; then
     python3 "${SWG_PROJECT_DIR}/scripts/set-dpi.py" "${SWG_PREFIX}" "${value}"
   else
     log "The value will take effect on the next launch."
@@ -1121,7 +1131,8 @@ case "${1:-help}" in
     update
     ;;
   sync)
-    sync_game
+    shift
+    sync_game "${1:-all}"
     ;;
   start)
     start

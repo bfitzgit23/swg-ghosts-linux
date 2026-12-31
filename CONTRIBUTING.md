@@ -1,22 +1,22 @@
 # Contributing
 
-Thanks for helping improve SWG Infinity on Linux. Bug reports, fixes,
+Thanks for helping improve SWG Ghosts on Linux. Bug reports, fixes,
 documentation improvements and tests are welcome.
 
 ## Reporting problems
 
 - Open an issue at
-  <https://github.com/hoak2/swg-infinity-linux/issues> for bugs and questions.
+  <https://github.com/bfitzgit23/swg-ghosts-linux/issues> for bugs and questions.
   The issue templates ask for the details needed to reproduce a problem.
-- Include the output of `./bin/swg-infinity version` and
-  `./bin/swg-infinity doctor`, your distribution and desktop, and the relevant
+- Include the output of `./bin/swg-ghosts version` and
+  `./bin/swg-ghosts doctor`, your distribution and desktop, and the relevant
   log lines.
 - Do **not** open a public issue for a suspected security vulnerability. Report
   it privately as described in [SECURITY.md](SECURITY.md).
 
 ## Development setup
 
-The tool is a Bash script (`bin/swg-infinity`, helpers in
+The tool is a Bash script (`bin/swg-ghosts`, helpers in
 `scripts/lib/common.sh`) with small Python helpers in `scripts/` and tests in
 `tests/`. Requirements on the host:
 
@@ -25,8 +25,8 @@ The tool is a Bash script (`bin/swg-infinity`, helpers in
 - `shellcheck` (warnings fail in CI)
 
 ```bash
-git clone https://github.com/hoak2/swg-infinity-linux.git
-cd swg-infinity-linux
+git clone https://github.com/bfitzgit23/swg-ghosts-linux.git
+cd swg-ghosts-linux
 bash tests/run.sh
 python3 tests/proxy_loopback.py
 python3 tests/check_docs.py
@@ -74,7 +74,7 @@ runs ShellCheck with `-S warning` and a Python syntax check.
    Install or upgrade on Linux:
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/hoak2/swg-infinity-linux/main/install.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/bfitzgit23/swg-ghosts-linux/main/install.sh | bash
    ```
 
    Runner and WebView2 assets are attached to release `v1.0.1`;

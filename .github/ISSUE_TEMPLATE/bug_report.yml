@@ -21,8 +21,8 @@ body:
       label: Steps to reproduce
       description: Which commands did you run?
       placeholder: |
-        1. ./bin/swg-infinity setup
-        2. ./bin/swg-infinity start
+        1. ./bin/swg-ghosts setup
+        2. ./bin/swg-ghosts start
     validations:
       required: true
   - type: input
@@ -43,13 +43,13 @@ body:
     id: version
     attributes:
       label: Version
-      description: Output of `./bin/swg-infinity version`
+      description: Output of `./bin/swg-ghosts version`
     validations:
       required: true
   - type: textarea
     id: doctor
     attributes:
-      label: Output of `./bin/swg-infinity doctor`
+      label: Output of `./bin/swg-ghosts doctor`
       description: Paste the complete output.
       render: text
     validations:

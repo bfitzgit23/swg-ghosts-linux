@@ -22,10 +22,10 @@ jobs:
           sudo apt-get install -y python3-yaml shellcheck
 
       - name: Shell syntax
-        run: bash -n bin/swg-infinity install.sh scripts/lib/common.sh tests/run.sh scripts/transfer-to-vms.sh
+        run: bash -n bin/swg-ghosts install.sh scripts/lib/common.sh tests/run.sh scripts/transfer-to-vms.sh
 
       - name: ShellCheck
-        run: shellcheck -S warning bin/swg-infinity install.sh scripts/lib/common.sh tests/run.sh scripts/transfer-to-vms.sh
+        run: shellcheck -S warning bin/swg-ghosts install.sh scripts/lib/common.sh tests/run.sh scripts/transfer-to-vms.sh
 
       - name: Unit and isolation tests
         run: bash tests/run.sh

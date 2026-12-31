@@ -1,6 +1,6 @@
 [English](TESTPLAN.md) | **Deutsch**
 
-# Testplan: SWG Infinity Launcher unter Linux (Fedora, Ubuntu, Arch und openSUSE)
+# Testplan: SWG Ghosts Launcher unter Linux (Fedora, Ubuntu, Arch und openSUSE)
 
 Stand: Dezember 2026, v2.4.2. Erfolgreich getestet: Fedora 45 Workstation
 (GNOME) und Fedora 45 KDE Plasma auf echter Hardware sowie Ubuntu 26.04 LTS
@@ -64,7 +64,7 @@ Das Skript verbindet auf Port 22. Läuft eine VM auf einem anderen SSH-Port
 git bundle create /tmp/swg.bundle HEAD
 scp -P <port> /tmp/swg.bundle <user>@<vm-host>:~/
 ssh -p <port> <user>@<vm-host> \
-  "cd ~/swg-infinity-linux && git fetch ~/swg.bundle 'refs/heads/*:refs/remotes/transfer/*' && git checkout -B <branch> refs/remotes/transfer/<branch>"
+  "cd ~/swg-ghosts-linux && git fetch ~/swg.bundle 'refs/heads/*:refs/remotes/transfer/*' && git checkout -B <branch> refs/remotes/transfer/<branch>"
 ```
 
 ## Projektanforderungen
@@ -78,7 +78,7 @@ ssh -p <port> <user>@<vm-host> \
 | 32-Bit-Laufzeit | Fedora: `glibc.i686`, `gnutls.i686`, `mesa-libGL.i686`, Mesa-/Vulkan-Pakete (`i686`). Debian/Ubuntu: i386-Multiarch (`dpkg --add-architecture i386`) mit `libc6:i386`, `libgnutls30t64:i386`, `libgl1:i386`, `libglx-mesa0:i386`, `mesa-vulkan-drivers:i386`, `libvulkan1:i386`. Arch: Multilib mit `lib32-glibc`, `lib32-gnutls`, `lib32-mesa`, `lib32-vulkan-icd-loader` |
 | System | Fedora 45, Ubuntu 26.04, Arch Linux oder openSUSE Tumbleweed, x86_64, ca. 28–31 GB frei (VM-Disk für beide Branches ≥ 80 GB), mindestens 4 GB RAM (8 GB für GUI-Tests in der VM) |
 
-Die vollständige Paketliste und Reihenfolge stehen in `bin/swg-infinity`
+Die vollständige Paketliste und Reihenfolge stehen in `bin/swg-ghosts`
 (`install_packages_fedora`, `install_packages_debian`, `setup`).
 
 ## Testfälle pro VM
@@ -86,33 +86,33 @@ Die vollständige Paketliste und Reihenfolge stehen in `bin/swg-infinity`
 ### 1. Code-Transfer und Integrität (ohne Installation)
 
 - `scripts/transfer-to-vms.sh --dry-run` auf dem Host: SSH und Bundle-Prüfung OK.
-- Auf der VM nach Übertragung: `git -C ~/swg-infinity-linux status`,
+- Auf der VM nach Übertragung: `git -C ~/swg-ghosts-linux status`,
   `git rev-parse --abbrev-ref HEAD`, `git rev-parse HEAD` stimmen mit dem Host überein.
 - Keine `config/local.env`, keine SSH-/Git-Schlüssel, keine Logs im Zielordner.
-- `bash -n bin/swg-infinity install.sh scripts/lib/common.sh tests/run.sh scripts/transfer-to-vms.sh`
+- `bash -n bin/swg-ghosts install.sh scripts/lib/common.sh tests/run.sh scripts/transfer-to-vms.sh`
 - `tests/run.sh` läuft durch (benötigt `python3` mit PyYAML, `bash`, `tar`, `grep`
   sowie coreutils, findutils und diffutils).
-- `python3 tests/check_docs.py` läuft durch und `./bin/swg-infinity version`
+- `python3 tests/check_docs.py` läuft durch und `./bin/swg-ghosts version`
   zeigt die Version aus `CHANGELOG.md`.
 
 ### 2. Voraussetzungen und Setup
 
-- `./bin/swg-infinity check` zeigt vor dem Setup die fehlenden Pakete an.
-- `./bin/swg-infinity setup` installiert Pakete/Runner, erstellt Prefix,
+- `./bin/swg-ghosts check` zeigt vor dem Setup die fehlenden Pakete an.
+- `./bin/swg-ghosts setup` installiert Pakete/Runner, erstellt Prefix,
   Launcher, WebView2, Spiel-Dateien und Lutris-Eintrag.
 - Fedora: `dnf`, RPM-Paketnamen mit `i686`-Suffixen.
   Debian/Ubuntu: `apt-get`, i386-Multiarch wird bei Bedarf aktiviert.
   Arch: `pacman`, Multilib wird bei Bedarf aktiviert.
   SUSE: `zypper`, die 32-Bit-Bibliotheken sind in den Hauptrepositories.
-- `./bin/swg-infinity doctor` meldet 0 Fehler.
-- Lutris-Eintrag `swg-infinity` ist in `lutris --list-games --json` vorhanden
+- `./bin/swg-ghosts doctor` meldet 0 Fehler.
+- Lutris-Eintrag `swg-ghosts` ist in `lutris --list-games --json` vorhanden
   (benötigt eine Grafiksitzung; sonst meldet `doctor` fälschlich „nicht registriert").
 - Runner, WebView2 und Prefix liegen unter den erwarteten Pfaden in
-  `~/.local/share` bzw. `~/Games/swg-infinity`.
+  `~/.local/share` bzw. `~/Games/swg-ghosts`.
 
 ### 3. Start, Launcher und Anzeige
 
-- `./bin/swg-infinity start` startet Proxy und Launcher über Lutris.
+- `./bin/swg-ghosts start` startet Proxy und Launcher über Lutris.
 - Launcher zeigt kein weißes Fenster; WebView2-Runtime wird gefunden und die
   Anmelde-Oberfläche ist bedienbar.
 - Manifest- und Spiel-Downloads funktionieren, kein `CDN_UNAVAILABLE`.
@@ -123,7 +123,7 @@ Die vollständige Paketliste und Reihenfolge stehen in `bin/swg-infinity`
 - Schließen des Launcher-Fensters beendet ihn ohne Absturz
   (ole32-Patch `RevokeDragDrop`).
 - GNOME: Start unter Wayland, Update-Dialog mit `zenity` (falls Update
-  verfügbar), HiDPI-/Skalierungstest mit `./bin/swg-infinity scale 1.5`
+  verfügbar), HiDPI-/Skalierungstest mit `./bin/swg-ghosts scale 1.5`
   und Zurücksetzen mit `scale reset`.
 - KDE: Start unter Wayland/KWin, Fenster- und Fokusverhalten, gleiche
   Proxy-/Download-Prüfung; Abweichungen zu GNOME dokumentieren.
@@ -135,17 +135,17 @@ Die vollständige Paketliste und Reihenfolge stehen in `bin/swg-infinity`
 - `curl --proxy http://127.0.0.1:18080 --cacert <ca.crt>` liefert das Manifest;
   ein nicht freigegebener Host wird abgelehnt.
 - CA-Zertifikat und privater Schlüssel liegen nur unter
-  `~/.local/state/swg-infinity-linux/tls` bzw. im Wine-Prefix, nicht in der
+  `~/.local/state/swg-ghosts-linux/tls` bzw. im Wine-Prefix, nicht in der
   Linux-System-CA-Ablage.
 - Keine Tokens, Passwörter oder Zugangsdaten in Repo, VM-Home, Shell-Historien
   oder Logs.
 
 ### 5. Update, Sync und Aufräumen
 
-- `./bin/swg-infinity sync` prüft Spiel-Dateien per MD5 und lädt nur Fehlendes.
-- `./bin/swg-infinity update` aktualisiert Runner, Launcher, WebView2 und
+- `./bin/swg-ghosts sync` prüft Spiel-Dateien per MD5 und lädt nur Fehlendes.
+- `./bin/swg-ghosts update` aktualisiert Runner, Launcher, WebView2 und
   Lutris-Eintrag idempotent.
-- `./bin/swg-infinity uninstall --yes` entfernt die Installation sauber,
+- `./bin/swg-ghosts uninstall --yes` entfernt die Installation sauber,
   ohne Repo, `config/local.env` und Systempakete zu löschen. Die
   Uninstall-Testrunde läuft auf der Ubuntu-VM (Wegwerf-Testobjekt); auf den
   Fedora-VMs erst nach Abschluss der GNOME/KDE-Vergleichstests.

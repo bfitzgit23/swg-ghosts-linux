@@ -31,7 +31,7 @@ def make_cert(state_dir: Path) -> tuple[Path, Path, Path]:
         f.unlink(missing_ok=True)
     subprocess.run(
         ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",
-         "-days", "3650", "-subj", "/CN=SWG Infinity Local TLS CA",
+         "-days", "3650", "-subj", "/CN=SWG Ghosts Local TLS CA",
          "-addext", "basicConstraints=critical,CA:TRUE",
          "-addext", "keyUsage=critical,keyCertSign,cRLSign",
          "-addext", "subjectKeyIdentifier=hash",

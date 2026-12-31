@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# One-line installation for SWG Infinity on Linux (Fedora, Debian/Ubuntu, Arch, SUSE):
-#   curl -fsSL https://raw.githubusercontent.com/hoak2/swg-infinity-linux/main/install.sh | bash
-# Clone (or update) the repository and run "bin/swg-infinity setup".
+# One-line installation for SWG Ghosts on Linux (Fedora, Debian/Ubuntu, Arch, SUSE):
+#   curl -fsSL https://raw.githubusercontent.com/bfitzgit23/swg-ghosts-linux/main/install.sh | bash
+# Clone (or update) the repository and run "bin/swg-ghosts setup".
 set -euo pipefail
 
-REPO_URL="${SWG_REPO_URL:-https://github.com/hoak2/swg-infinity-linux.git}"
-TARGET_DIR="${SWG_INSTALL_DIR:-${HOME}/swg-infinity-linux}"
+REPO_URL="${SWG_REPO_URL:-https://github.com/bfitzgit23/swg-ghosts-linux.git}"
+TARGET_DIR="${SWG_INSTALL_DIR:-${HOME}/swg-ghosts-linux}"
 
-log() { printf '[swg-infinity-install] %s\n' "$*"; }
-die() { printf '[swg-infinity-install] ERROR: %s\n' "$*" >&2; exit 1; }
+log() { printf '[swg-ghosts-install] %s\n' "$*"; }
+die() { printf '[swg-ghosts-install] ERROR: %s\n' "$*" >&2; exit 1; }
 
 [[ "${EUID}" -ne 0 ]] || die "Please do not run as root."
 [[ -r /etc/os-release ]] || die "This script is intended for Fedora, Debian/Ubuntu, Arch or SUSE."
@@ -48,4 +48,4 @@ else
 fi
 
 cd "${TARGET_DIR}"
-exec ./bin/swg-infinity setup
+exec ./bin/swg-ghosts setup

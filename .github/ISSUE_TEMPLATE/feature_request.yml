@@ -13,7 +13,7 @@ body:
     id: environment
     attributes:
       label: Environment (if relevant)
-      description: Distribution, desktop and `./bin/swg-infinity version`.
+      description: Distribution, desktop and `./bin/swg-ghosts version`.
     validations:
       required: false
   - type: textarea

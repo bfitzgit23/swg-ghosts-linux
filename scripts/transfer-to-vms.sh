@@ -28,7 +28,7 @@ fi
 
 SSH_KEY="${SWG_SSH_KEY:-${HOME}/.ssh/id_ed25519}"
 SSH_USER="${SWG_SSH_USER:-$(id -un)}"
-REMOTE_DIR="${SWG_REMOTE_DIR:-swg-infinity-linux}"
+REMOTE_DIR="${SWG_REMOTE_DIR:-swg-ghosts-linux}"
 REMOTE_STAGE_DIR="${SWG_REMOTE_STAGE_DIR:-.cache/swg-test-transfer}"
 DRY_RUN=false
 
@@ -48,7 +48,7 @@ Umgebungsvariablen:
   SWG_VM_GNOME, SWG_VM_KDE   Hostnamen oder IP-Adressen der beiden VMs (Pflicht)
   SWG_SSH_USER               SSH-Benutzer (Standard: aktueller Benutzer)
   SWG_SSH_KEY                SSH-Schlüssel (Standard: ~/.ssh/id_ed25519)
-  SWG_REMOTE_DIR             Zielordner im Home (Standard: swg-infinity-linux)
+  SWG_REMOTE_DIR             Zielordner im Home (Standard: swg-ghosts-linux)
   SWG_REMOTE_STAGE_DIR       Temporärer Ordner auf der VM
                              (Standard: .cache/swg-test-transfer)
 EOF
@@ -91,7 +91,7 @@ fi
 
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf -- "$TMP_DIR"' EXIT
-BUNDLE="${TMP_DIR}/swg-infinity-linux.bundle"
+BUNDLE="${TMP_DIR}/swg-ghosts-linux.bundle"
 
 git bundle create "$BUNDLE" "refs/heads/${BRANCH}" >/dev/null
 git bundle verify "$BUNDLE" >/dev/null
@@ -130,12 +130,12 @@ REMOTE
 mkdir -p "${HOME}/$1"
 REMOTE
   scp "${SSH_OPTS[@]}" "$BUNDLE" \
-    "${target}:${REMOTE_STAGE_DIR}/swg-infinity-linux.bundle"
-  printf '%s  swg-infinity-linux.bundle\n' "$BUNDLE_SHA256" \
+    "${target}:${REMOTE_STAGE_DIR}/swg-ghosts-linux.bundle"
+  printf '%s  swg-ghosts-linux.bundle\n' "$BUNDLE_SHA256" \
     | ssh "${SSH_OPTS[@]}" "$target" "cd \"\$HOME/${REMOTE_STAGE_DIR}\" && sha256sum -c -"
 
   ssh "${SSH_OPTS[@]}" "$target" bash -s -- \
-    "$REMOTE_DIR" "$BRANCH" "${REMOTE_STAGE_DIR}/swg-infinity-linux.bundle" "$REPO_URL" <<'REMOTE'
+    "$REMOTE_DIR" "$BRANCH" "${REMOTE_STAGE_DIR}/swg-ghosts-linux.bundle" "$REPO_URL" <<'REMOTE'
 set -eu
 dir="$1"
 branch="$2"

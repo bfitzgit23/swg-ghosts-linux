@@ -5,7 +5,7 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT}"
 
-for script in bin/swg-infinity install.sh scripts/lib/common.sh tests/run.sh scripts/transfer-to-vms.sh; do
+for script in bin/swg-ghosts install.sh scripts/lib/common.sh tests/run.sh scripts/transfer-to-vms.sh; do
   bash -n "${script}"
 done
 
@@ -43,21 +43,21 @@ EOF
 
 sandbox bash -c '
   set -Eeuo pipefail
-  source bin/swg-infinity help >/dev/null
+  source bin/swg-ghosts help >/dev/null
   install_user_command
   install_user_command
 '
-(cd "${test_home}" && sandbox ./.local/bin/swg-infinity help >/dev/null)
-rm "${test_home}/.local/bin/swg-infinity"
-printf 'existing\n' > "${test_home}/.local/bin/swg-infinity"
-sandbox bash -c 'source bin/swg-infinity help >/dev/null; install_user_command'
-grep -Fxq existing "${test_home}/.local/bin/swg-infinity"
+(cd "${test_home}" && sandbox ./.local/bin/swg-ghosts help >/dev/null)
+rm "${test_home}/.local/bin/swg-ghosts"
+printf 'existing\n' > "${test_home}/.local/bin/swg-ghosts"
+sandbox bash -c 'source bin/swg-ghosts help >/dev/null; install_user_command'
+grep -Fxq existing "${test_home}/.local/bin/swg-ghosts"
 
 # Starting without a complete Wine prefix must stop with a clear message
 # before prepare-tls-proxy.py touches the prefix.
 if sandbox bash -c '
   set -Eeuo pipefail
-  source bin/swg-infinity help >/dev/null
+  source bin/swg-ghosts help >/dev/null
   check_for_update() { :; }
   require_command() { :; }
   prefix_is_initialized() { return 1; }
@@ -71,7 +71,7 @@ grep -Fq "Wine prefix is missing or incomplete" "${test_home}/start-prefix.err"
 # Exercise the real package selection without running dnf or requiring Fedora.
 sandbox bash -c '
   set -Eeuo pipefail
-  source bin/swg-infinity help >/dev/null
+  source bin/swg-ghosts help >/dev/null
   detect_distro() { echo fedora; }
   check_distro() { :; }
   is_ostree() { return 1; }
@@ -90,7 +90,7 @@ sandbox bash -c '
 # stops and asks for a reboot.
 sandbox bash -c '
   set -Eeuo pipefail
-  source bin/swg-infinity help >/dev/null
+  source bin/swg-ghosts help >/dev/null
   detect_distro() { echo fedora; }
   check_distro() { :; }
   is_ostree() { return 0; }
@@ -107,7 +107,7 @@ sandbox bash -c '
 # Immutable Fedora with every package present: no layering, no reboot.
 sandbox bash -c '
   set -Eeuo pipefail
-  source bin/swg-infinity help >/dev/null
+  source bin/swg-ghosts help >/dev/null
   detect_distro() { echo fedora; }
   check_distro() { :; }
   is_ostree() { return 0; }
@@ -121,7 +121,7 @@ sandbox bash -c '
 # Same for the Arch package selection (multilib + pacman).
 sandbox bash -c '
   set -Eeuo pipefail
-  source bin/swg-infinity help >/dev/null
+  source bin/swg-ghosts help >/dev/null
   detect_distro() { echo arch; }
   check_distro() { :; }
   require_command() { :; }
@@ -149,7 +149,7 @@ sandbox bash -c '
 # Same for the Debian/Ubuntu package selection (multiarch + apt).
 sandbox bash -c '
   set -Eeuo pipefail
-  source bin/swg-infinity help >/dev/null
+  source bin/swg-ghosts help >/dev/null
   detect_distro() { echo debian; }
   check_distro() { :; }
   require_command() { :; }
@@ -177,7 +177,7 @@ sandbox bash -c '
 # Same for the openSUSE package selection (zypper).
 sandbox bash -c '
   set -Eeuo pipefail
-  source bin/swg-infinity help >/dev/null
+  source bin/swg-ghosts help >/dev/null
   detect_distro() { echo suse; }
   check_distro() { :; }
   require_command() { :; }
@@ -199,7 +199,7 @@ sandbox bash -c '
 # Prefix creation requires UMU and never falls back to plain Wine.
 sandbox bash -c '
   set -Eeuo pipefail
-  source bin/swg-infinity help >/dev/null
+  source bin/swg-ghosts help >/dev/null
   . "${HOME}/assert-isolated.sh"
   export PATH="/usr/bin:/bin"
   export SWG_PREFIX="${HOME}/prefix"
@@ -280,7 +280,7 @@ EOF
 # UMU installation: verified download, existing install kept, bad checksum fails.
 sandbox bash -c '
   set -Eeuo pipefail
-  source bin/swg-infinity help >/dev/null
+  source bin/swg-ghosts help >/dev/null
   . "${HOME}/assert-isolated.sh"
   export PATH="/usr/bin:/bin"
   export SWG_UMU_RUN="${HOME}/umu/bin/umu-run"
@@ -324,7 +324,7 @@ EOF
 # An incomplete runner (wine present, proton missing) is never replaced or deleted.
 sandbox bash -c '
   set -Eeuo pipefail
-  source bin/swg-infinity help >/dev/null
+  source bin/swg-ghosts help >/dev/null
   . "${HOME}/assert-isolated.sh"
   export PATH="/usr/bin:/bin"
   mkdir -p "${SWG_RUNNER_DIR}/files/bin"
@@ -387,7 +387,7 @@ PY
 # the XDG data directory.
 sandbox bash -c '
   set -Eeuo pipefail
-  source bin/swg-infinity help >/dev/null
+  source bin/swg-ghosts help >/dev/null
   [[ "$(lutris_config_games_dir)" == "${SWG_XDG_DATA_HOME}/lutris/games" ]]
   mkdir -p "${SWG_XDG_CONFIG_HOME}/lutris"
   [[ "$(lutris_config_games_dir)" == "${SWG_XDG_CONFIG_HOME}/lutris/games" ]]
@@ -442,9 +442,9 @@ with tempfile.TemporaryDirectory() as temporary:
             "python3",
             "scripts/register-lutris.py",
             str(database),
-            "lutris/swg-infinity.yml",
+            "lutris/swg-ghosts.yml",
             str(temporary_path / "games"),
-            "swg-infinity",
+            "swg-ghosts",
             str(prefix),
             str(temporary_path / "webview2"),
             str(temporary_path / "runner with spaces" / "files/bin/wine"),
@@ -453,13 +453,13 @@ with tempfile.TemporaryDirectory() as temporary:
     )
 
     config_path = sqlite3.connect(database).execute(
-        "SELECT configpath FROM games WHERE slug = 'swg-infinity'"
+        "SELECT configpath FROM games WHERE slug = 'swg-ghosts'"
     ).fetchone()[0]
     config = yaml.safe_load(
         (temporary_path / "games" / f"{config_path}.yml").read_text(encoding="utf-8")
     )
     assert config["game"]["prefix"] == str(prefix)
-    assert config["game"]["exe"] == str(prefix / "drive_c/SWGInfinity/infinity-launcher.exe")
+    assert config["game"]["exe"] == str(prefix / "drive_c/SWGGhosts/Ghosts Launcher.exe")
     assert config["wine"]["version"] == "custom"
     assert config["wine"]["custom_wine_path"] == str(temporary_path / "runner with spaces" / "files/bin/wine")
     assert config["system"]["env"]["WEBVIEW2_BROWSER_EXECUTABLE_FOLDER"] == (
@@ -470,7 +470,7 @@ with tempfile.TemporaryDirectory() as temporary:
     subprocess.run(
         [
             "python3", "scripts/register-lutris.py", str(database),
-            "lutris/swg-infinity.yml", str(temporary_path / "games"), "swg-infinity",
+            "lutris/swg-ghosts.yml", str(temporary_path / "games"), "swg-ghosts",
             str(prefix), str(temporary_path / "webview2"),
             str(temporary_path / "runner with spaces" / "files/bin/wine"),
         ],
@@ -483,7 +483,7 @@ with tempfile.TemporaryDirectory() as temporary:
     subprocess.run(
         [
             "python3", "scripts/register-lutris.py", str(database),
-            "lutris/swg-infinity.yml", str(temporary_path / "games"), "swg-infinity",
+            "lutris/swg-ghosts.yml", str(temporary_path / "games"), "swg-ghosts",
             str(special_prefix), str(temporary_path / "webview2"),
             str(temporary_path / "runner with spaces" / "files/bin/wine"),
         ],
@@ -491,8 +491,8 @@ with tempfile.TemporaryDirectory() as temporary:
     )
     special_config = yaml.safe_load(config_file.read_text(encoding="utf-8"))
     assert special_config["game"]["prefix"] == str(special_prefix)
-    assert special_config["game"]["exe"] == str(special_prefix / "drive_c/SWGInfinity/infinity-launcher.exe")
-    assert special_config["game"]["working_dir"] == str(special_prefix / "drive_c/SWGInfinity")
+    assert special_config["game"]["exe"] == str(special_prefix / "drive_c/SWGGhosts/Ghosts Launcher.exe")
+    assert special_config["game"]["working_dir"] == str(special_prefix / "drive_c/SWGGhosts")
 
     dpi_prefix = temporary_path / "dpi"
     dpi_prefix.mkdir()
@@ -537,7 +537,7 @@ import sys
 import yaml
 
 root = pathlib.Path(sys.argv[1])
-config = yaml.safe_load((root / "lutris/swg-infinity.yml").read_text(encoding="utf-8"))
+config = yaml.safe_load((root / "lutris/swg-ghosts.yml").read_text(encoding="utf-8"))
 
 assert config["runner"] == "wine"
 assert config["game"]["prefix"] == "$SWG_PREFIX"
@@ -567,31 +567,34 @@ from unittest.mock import patch
 
 with tempfile.TemporaryDirectory() as temporary:
     root = Path(temporary)
-    target = root / "Live"
+    target_root = root / "Ghosts"
+    target = target_root / "PreCU"
     cache = root / "cache"
-    target.mkdir()
-    cache.mkdir()
-    manifest = {
-        "updatedAt": "test",
-        "required": [
-            {
-                "name": "test.txt",
-                "url": "https://example.invalid/test.txt",
-                "size": 4,
-                "md5": "098f6bcd4621d373cade4e832627b4f6",
-            }
-        ],
-    }
-    (cache / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    target.mkdir(parents=True)
+    cache.mkdir(parents=True)
+    manifest = [
+        {
+            "name": "test.txt",
+            "url": "https://example.invalid/test.txt",
+            "size": 4,
+            "md5": "098f6bcd4621d373cade4e832627b4f6",
+        }
+    ]
+    manifest_file = root / "manifest.json"
+    manifest_file.write_text(json.dumps(manifest), encoding="utf-8")
     (target / "test.txt").write_bytes(b"test")
     result = subprocess.run(
         [
             "python3",
             "scripts/sync-game.py",
             "--check-only",
+            "--version",
+            "precu",
             "--manifest-url",
-            (cache / "manifest.json").as_uri(),
-            str(target),
+            manifest_file.as_uri(),
+            "--target-root",
+            str(target_root),
+            "--cache",
             str(cache),
         ],
         check=True,
@@ -599,23 +602,27 @@ with tempfile.TemporaryDirectory() as temporary:
         text=True,
     )
     assert "Already up to date: test.txt" in result.stdout
-    assert "SWG Live fully verified: 1 file." in result.stdout
+    assert "SWG Ghosts precu (Pre-CU) fully verified: 1 file." in result.stdout
     (target / "test.txt").write_bytes(b"bad!")
     result = subprocess.run(
         [
             "python3",
             "scripts/sync-game.py",
             "--check-only",
+            "--version",
+            "precu",
             "--manifest-url",
-            (cache / "manifest.json").as_uri(),
-            str(target),
+            manifest_file.as_uri(),
+            "--target-root",
+            str(target_root),
+            "--cache",
             str(cache),
         ],
         capture_output=True,
         text=True,
     )
     assert result.returncode != 0
-    assert "SWG Live is out of date: test.txt" in result.stderr
+    assert "SWG Ghosts precu is out of date: test.txt" in result.stderr
 
     # Offline: a failed manifest refresh falls back to the cached manifest.
     (target / "test.txt").write_bytes(b"test")
@@ -624,9 +631,13 @@ with tempfile.TemporaryDirectory() as temporary:
             "python3",
             "scripts/sync-game.py",
             "--check-only",
+            "--version",
+            "precu",
             "--manifest-url",
-            (cache / "missing.json").as_uri(),
-            str(target),
+            (root / "missing.json").as_uri(),
+            "--target-root",
+            str(target_root),
+            "--cache",
             str(cache),
         ],
         check=True,
@@ -634,7 +645,7 @@ with tempfile.TemporaryDirectory() as temporary:
         text=True,
     )
     assert "using the cached copy" in result.stderr
-    assert "SWG Live fully verified: 1 file." in result.stdout
+    assert "SWG Ghosts precu (Pre-CU) fully verified: 1 file." in result.stdout
 
     # Restore the corrupt file: the mocked run below must exercise a download.
     (target / "test.txt").write_bytes(b"bad!")
@@ -645,16 +656,18 @@ with tempfile.TemporaryDirectory() as temporary:
     spec.loader.exec_module(module)
 
     def fake_download(url, destination, resume=True):
-        if destination.name != "manifest.json":
+        if destination.name != "required-files.json":
             destination.write_bytes(b"test")
 
     output = io.StringIO()
     with patch.object(module, "download", fake_download), patch.object(
-        sys, "argv", ["sync-game.py", str(target), str(cache)]
+        sys,
+        "argv",
+        ["sync-game.py", "--version", "precu", "--target-root", str(target_root), "--cache", str(cache)],
     ), contextlib.redirect_stdout(output):
         module.main()
     assert "verified – Total 100 % (0.0 MB of 0.0 MB)" in output.getvalue()
-    assert "SWG Live fully synchronized: 1 file." in output.getvalue()
+    assert "SWG Ghosts precu (Pre-CU) fully synchronized: 1 file." in output.getvalue()
 PY
 
 # scale reset removes the override instead of pinning it to 1.0.
@@ -664,9 +677,9 @@ sandbox bash -c '
   cp -a bin scripts "$HOME/project/"
   cp -a config/default.env config/local.env.example "$HOME/project/config/"
   cd "$HOME/project"
-  ./bin/swg-infinity scale 1.5 >/dev/null
+  ./bin/swg-ghosts scale 1.5 >/dev/null
   grep -Fxq "SWG_LAUNCHER_SCALE=1.5" config/local.env
-  ./bin/swg-infinity scale reset >/dev/null
+  ./bin/swg-ghosts scale reset >/dev/null
   ! grep -q "^SWG_LAUNCHER_SCALE=" config/local.env
 '
 
@@ -695,14 +708,14 @@ with tempfile.TemporaryDirectory() as temporary:
         )
     )
     module.STEAM_ROOTS = (root,)
-    sys.argv = ["steam-add.py", "--name", "SWG Infinity", "--exe", "/usr/bin/true", "--start-dir", "/tmp"]
+    sys.argv = ["steam-add.py", "--name", "SWG Ghosts", "--exe", "/usr/bin/true", "--start-dir", "/tmp"]
     module.main()
     shortcuts = module.load(userdir / "config" / "shortcuts.vdf")["shortcuts"]
     assert shortcuts["0"]["AppName"] == "Other"
     assert shortcuts["2"]["AppName"] == "Gap"
-    assert shortcuts["3"]["AppName"] == "SWG Infinity"
+    assert shortcuts["3"]["AppName"] == "SWG Ghosts"
 
-    for name, expected in (("SWG Infinity", 0), ("Missing", 1)):
+    for name, expected in (("SWG Ghosts", 0), ("Missing", 1)):
         sys.argv = ["steam-add.py", "--name", name, "--exists"]
         try:
             module.main()
@@ -738,7 +751,7 @@ for answer, expected in (("y", 0), ("yes", 0), ("j", 0), ("ja", 0), ("n", 1)):
     env = os.environ.copy()
     env.update(DISPLAY="", WAYLAND_DISPLAY="")
     process = subprocess.Popen(
-        ["bash", "-c", "source bin/swg-infinity help >/dev/null; ask_yes_no Continue?"],
+        ["bash", "-c", "source bin/swg-ghosts help >/dev/null; ask_yes_no Continue?"],
         stdin=slave, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env,
     )
     os.close(slave)
@@ -755,8 +768,8 @@ if [[ -z "${SWG_TEST_ISOLATION_CHECK:-}" ]]; then
   runner="lutris/runners/wine/SWG-Proton-11.0-13-patched"
   files=(
     "home/.local/bin/umu-run"
-    "home/Games/swg-infinity/system.reg" "home/Games/swg-infinity/user.reg" "home/Games/swg-infinity/userdef.reg"
-    "xdg-cache/swg-infinity-linux/keep" "xdg-state/keep" "xdg-config/keep"
+    "home/Games/swg-ghosts/system.reg" "home/Games/swg-ghosts/user.reg" "home/Games/swg-ghosts/userdef.reg"
+    "xdg-cache/swg-ghosts-linux/keep" "xdg-state/keep" "xdg-config/keep"
     "prefix/system.reg" "prefix/user.reg" "prefix/userdef.reg"
   )
   for root in "home/.local/share" "xdg-data"; do
@@ -780,7 +793,7 @@ if [[ -z "${SWG_TEST_ISOLATION_CHECK:-}" ]]; then
     WINEPREFIX="${outside}/prefix" \
     XDG_DATA_HOME="${outside}/xdg-data" XDG_CACHE_HOME="${outside}/xdg-cache" \
     XDG_STATE_HOME="${outside}/xdg-state" XDG_CONFIG_HOME="${outside}/xdg-config" \
-    SWG_PREFIX="${outside}/home/Games/swg-infinity" \
+    SWG_PREFIX="${outside}/home/Games/swg-ghosts" \
     SWG_UMU_RUN="${outside}/xdg-data/lutris/runtime/umu/umu-run" \
     SWG_LUTRIS_RUNNER_DIR="${outside}/xdg-data/lutris/runners/wine" \
     SWG_TEST_ISOLATION_CHECK=1 \
@@ -806,5 +819,5 @@ fi
 PYTHONPYCACHEPREFIX="${test_home}/pycache" python3 -m py_compile scripts/*.py tests/*.py
 python3 tests/check_docs.py
 
-sandbox ./bin/swg-infinity --help >/dev/null
+sandbox ./bin/swg-ghosts --help >/dev/null
 echo "All tests passed."

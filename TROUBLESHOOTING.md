@@ -18,7 +18,7 @@ An incomplete prefix (one of the `*.reg` files is missing) is retried through
 UMU with a warning and without deleting data. For a fresh prefix, set a
 different `SWG_PREFIX` (e.g. in `config/local.env`) and run setup again. The
 game files stay in the old prefix, so `setup` downloads the complete game
-again into the new prefix unless you copy `drive_c/SWG Infinity` from the old
+again into the new prefix unless you copy `drive_c/Ghosts` from the old
 prefix first; files that are already there are verified by MD5 instead of
 downloaded.
 
@@ -30,7 +30,7 @@ prevents a crash in `RevokeDragDrop` when the launcher window is closed.
 
 `setup` installs UMU automatically from the official release and verifies its
 SHA-256 checksum. If that fails, check the internet connection and remove a
-corrupt cached archive in `~/.cache/swg-infinity-linux/`, then run setup again.
+corrupt cached archive in `~/.cache/swg-ghosts-linux/`, then run setup again.
 A manual installation is described in the README. The RPMs from the UMU
 release do not install on Fedora 45 (they target an older Python ABI).
 
@@ -63,7 +63,7 @@ the components, or install them without a GUI:
 python3 scripts/lutris-runtime.py
 ```
 
-Then start SWG Infinity again.
+Then start SWG Ghosts again.
 
 ## Launcher reports CDN errors when downloading the game
 
@@ -75,12 +75,12 @@ endpoints reach the server correctly.
 reliably establish direct connections to the SWG CDN. This is not a write,
 prefix or disk space problem.
 
-**Fix:** `./bin/swg-infinity start` creates a local certificate authority,
+**Fix:** `./bin/swg-ghosts start` creates a local certificate authority,
 trusts it in the Wine prefix and starts a local HTTPS proxy. The launcher uses
 this proxy through the Windows system proxy settings. The proxy stops
 automatically together with the launcher.
 
-**Fallback:** `./bin/swg-infinity sync` downloads the current manifest and all
+**Fallback:** `./bin/swg-ghosts sync` downloads the current manifest and all
 required files with Linux `curl`. Every file is verified against the MD5 sum
 given in the manifest. Files that are already valid are skipped; incomplete
 files are resumed.
@@ -88,14 +88,14 @@ files are resumed.
 The command is also run automatically by `setup` and `update`:
 
 ```bash
-./bin/swg-infinity sync
-./bin/swg-infinity doctor
+./bin/swg-ghosts sync
+./bin/swg-ghosts doctor
 ```
 
 The files are located at:
 
 ```text
-~/Games/swg-infinity/drive_c/SWG Infinity/Live
+~/Games/swg-ghosts/drive_c/Ghosts/PreCU
 ```
 
 ## Limits of the TLS fix
@@ -112,7 +112,7 @@ about 5000 ms.
 
 **Cause:** The launcher's network test only runs the Windows command
 `ping -n 1 -w 5000 <gameHost>` (ICMP) and does not connect to the game port.
-The game login hosts (`game.swginfinity.com` and `tc.swginfinity.com`, both
+The game login hosts (`game.swg-ghosts.online` and `tc.swg-ghosts.online`, both
 `148.113.160.16` at the time of investigation) do not answer ICMP echoes. A
 Linux `ping` on the same machine also ends with `100% packet loss`, while the
 API and service status are reachable. The timeout is therefore a false alarm
@@ -129,7 +129,7 @@ the game port or protocol instead of ICMP.
 The intended update process is:
 
 ```bash
-./bin/swg-infinity update
+./bin/swg-ghosts update
 ```
 
 This updates runner, UMU, launcher, pinned WebView2 runtime and game files.
@@ -142,16 +142,16 @@ If the launcher starts a game update in its UI and reports a CDN/network error,
 its internal state must not be taken as proof of installation. Instead:
 
 1. Close the launcher.
-2. Run `./bin/swg-infinity sync`.
-3. Run `./bin/swg-infinity doctor`.
-4. Open the launcher again via `./bin/swg-infinity start`.
+2. Run `./bin/swg-ghosts sync`.
+3. Run `./bin/swg-ghosts doctor`.
+4. Open the launcher again via `./bin/swg-ghosts start`.
 
-For a complete update including launcher and runtime, `./bin/swg-infinity
+For a complete update including launcher and runtime, `./bin/swg-ghosts
 update` is the right command.
 
 ## Verification
 
-`./bin/swg-infinity doctor` uses the current manifest to check that no file is
+`./bin/swg-ghosts doctor` uses the current manifest to check that no file is
 missing and that the MD5 of all files matches.
 
 ## Launcher too small / scaling
@@ -164,8 +164,8 @@ pinned WebView2 runtime does not pass it on to `msedgewebview2.exe` (verified
 2026-12). The Wine DPI value helps permanently:
 
 ```bash
-./bin/swg-infinity scale 1.8
-./bin/swg-infinity scale reset
+./bin/swg-ghosts scale 1.8
+./bin/swg-ghosts scale reset
 ```
 
 The value (`LogPixels` in the Wine prefix) applies to launcher and game
@@ -216,7 +216,7 @@ Display & Scaling**:
   exactly (sharpest result), 1.5 enlarges less, 2.5 or 3.0 more.
 
 Changes are saved immediately and apply at the next game start. Together with
-`./bin/swg-infinity scale` (see above) the size can be adjusted.
+`./bin/swg-ghosts scale` (see above) the size can be adjusted.
 
 ## Xalia `TaskCanceledException` warnings in the log
 

@@ -19,13 +19,13 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote
 
 
-UPSTREAM_HOST = os.environ.get("SWG_PROXY_UPSTREAM_HOST", "updater.swginfinity.com")
+UPSTREAM_HOST = os.environ.get("SWG_PROXY_UPSTREAM_HOST", "swg-ghosts.online")
 UPSTREAM_HOSTS = {
     UPSTREAM_HOST,
-    "api2.swginfinity.com",
+    "212.28.185.14.sslip.io",
     "repo.steampowered.com",
 }
-ALLOWED_DOWNLOAD_HOSTS = UPSTREAM_HOSTS | {"cdn.swginfinity.com"}
+ALLOWED_DOWNLOAD_HOSTS = UPSTREAM_HOSTS
 MANIFESTS = {
     "live": "manifest.json",
     "tc": "manifest-tc.json",

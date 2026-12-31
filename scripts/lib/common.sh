@@ -15,10 +15,10 @@ source "${SWG_PROJECT_DIR}/config/default.env"
 SWG_RUNNER_DIR="${SWG_LUTRIS_RUNNER_DIR}/${SWG_WINE_VERSION}"
 SWG_WINE_BIN="${SWG_RUNNER_DIR}/files/bin/wine"
 SWG_WINESERVER_BIN="${SWG_RUNNER_DIR}/files/bin/wineserver"
-SWG_LAUNCHER_EXE="${SWG_PREFIX}/drive_c/SWGInfinity/infinity-launcher.exe"
-SWG_STATE_DIR="${SWG_XDG_STATE_HOME}/swg-infinity-linux"
-SWG_CACHE_DIR="${SWG_XDG_CACHE_HOME}/swg-infinity-linux"
-SWG_LAUNCHER_CACHE="${SWG_CACHE_DIR}/Infinity-Launcher-Setup.exe"
+SWG_LAUNCHER_EXE="${SWG_PREFIX}/drive_c/SWGGhosts/Ghosts Launcher.exe"
+SWG_STATE_DIR="${SWG_XDG_STATE_HOME}/swg-ghosts-linux"
+SWG_CACHE_DIR="${SWG_XDG_CACHE_HOME}/swg-ghosts-linux"
+SWG_LAUNCHER_CACHE="${SWG_CACHE_DIR}/Ghosts-Launcher-Setup.exe"
 SWG_PROTON_CACHE="${SWG_CACHE_DIR}/${SWG_WINE_VERSION}.tar.xz"
 SWG_UMU_CACHE="${SWG_CACHE_DIR}/umu-launcher-${SWG_UMU_VERSION}-zipapp.tar"
 SWG_WEBVIEW2_CACHE="${SWG_CACHE_DIR}/webview2-fixed.zip"
@@ -30,7 +30,7 @@ readonly SWG_STATE_DIR SWG_CACHE_DIR SWG_LAUNCHER_CACHE SWG_PROTON_CACHE SWG_UMU
 readonly SWG_WEBVIEW2_CACHE SWG_WEBVIEW2_MARKER SWG_LAUNCHER_HASH
 
 log() {
-  printf '[swg-infinity] %s\n' "$*"
+  printf '[swg-ghosts] %s\n' "$*"
 }
 
 STEP_TOTAL=0
@@ -46,11 +46,11 @@ run_step() {
 }
 
 warn() {
-  printf '[swg-infinity] WARN: %s\n' "$*" >&2
+  printf '[swg-ghosts] WARN: %s\n' "$*" >&2
 }
 
 die() {
-  printf '[swg-infinity] ERROR: %s\n' "$*" >&2
+  printf '[swg-ghosts] ERROR: %s\n' "$*" >&2
   exit 1
 }
 

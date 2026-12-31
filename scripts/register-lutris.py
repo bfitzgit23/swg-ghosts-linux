@@ -46,12 +46,12 @@ def main() -> None:
                 WHERE id = ?
                 """,
                 (
-                    "SWG Infinity",
-                    "SWG Infinity",
-                    "swg-infinity-lutris",
+                    "SWG Ghosts",
+                    "SWG Ghosts",
+                    "swg-ghosts-lutris",
                     "Windows",
                     "wine",
-                    str(args.prefix / "drive_c/SWGInfinity/infinity-launcher.exe"),
+                    str(args.prefix / "drive_c/SWGGhosts/Ghosts Launcher.exe"),
                     str(args.prefix),
                     config_path,
                     game_id,
@@ -67,13 +67,13 @@ def main() -> None:
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, 1, ?, ?)
                 """,
                 (
-                    "SWG Infinity",
-                    "SWG Infinity",
+                    "SWG Ghosts",
+                    "SWG Ghosts",
                     args.slug,
-                    "swg-infinity-lutris",
+                    "swg-ghosts-lutris",
                     "Windows",
                     "wine",
-                    str(args.prefix / "drive_c/SWGInfinity/infinity-launcher.exe"),
+                    str(args.prefix / "drive_c/SWGGhosts/Ghosts Launcher.exe"),
                     str(args.prefix),
                     int(time.time()),
                     config_path,
@@ -85,12 +85,10 @@ def main() -> None:
 
     args.config_dir.mkdir(parents=True, exist_ok=True)
     windows_webview_dir = "Z:" + str(args.webview_dir).replace("/", "\\")
-    ca_cert = str(Path(args.prefix).parent.parent / ".local" / "state" / "swg-infinity-linux" / "tls" / "ca.crt")
-    # Actually use XDG state home. Simpler: derive from SWG_STATE_DIR default.
-    ca_cert = str(Path.home() / ".local" / "state" / "swg-infinity-linux" / "tls" / "ca.crt")
+    ca_cert = str(Path.home() / ".local" / "state" / "swg-ghosts-linux" / "tls" / "ca.crt")
     replacements = {
-        "$SWG_LAUNCHER_EXE": str(args.prefix / "drive_c/SWGInfinity/infinity-launcher.exe"),
-        "$SWG_GAME_DIR": str(args.prefix / "drive_c/SWGInfinity"),
+        "$SWG_LAUNCHER_EXE": str(args.prefix / "drive_c/SWGGhosts/Ghosts Launcher.exe"),
+        "$SWG_GAME_DIR": str(args.prefix / "drive_c/SWGGhosts"),
         "$SWG_PREFIX": str(args.prefix),
         "$SWG_WEBVIEW2_DIR": windows_webview_dir,
         "$SWG_WINE_BIN": str(args.wine_bin),

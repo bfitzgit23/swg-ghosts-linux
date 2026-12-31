@@ -1,28 +1,28 @@
 .PHONY: setup update start sync doctor check version hide-clutter test
 
 setup:
-	./bin/swg-infinity setup
+	./bin/swg-ghosts setup
 
 update:
-	./bin/swg-infinity update
+	./bin/swg-ghosts update
 
 start:
-	./bin/swg-infinity start
+	./bin/swg-ghosts start
 
 sync:
-	./bin/swg-infinity sync
+	./bin/swg-ghosts sync
 
 doctor:
-	./bin/swg-infinity doctor
+	./bin/swg-ghosts doctor
 
 check:
-	./bin/swg-infinity check
+	./bin/swg-ghosts check
 
 version:
-	./bin/swg-infinity version
+	./bin/swg-ghosts version
 
 hide-clutter:
-	./bin/swg-infinity hide-clutter
+	./bin/swg-ghosts hide-clutter
 
 test:
 	./tests/run.sh

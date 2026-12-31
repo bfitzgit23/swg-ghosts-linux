@@ -3,11 +3,11 @@
 This repository contains scripts only. It downloads or redistributes the
 following third-party components, which keep their own licenses.
 
-## SWG-infinity-proton by Einharr (MIT)
+## SWG-Ghosts-proton by Einharr (MIT)
 
 The runner (`SWG-Proton-11.0-13-patched`, Einharr's build `SWG-Proton-1-test1`)
 and the trimmed WebView2 package are redistributed as assets of the release
-`v1.0.1`. Source: <https://github.com/Einharr/SWG-infinity-proton>
+`v1.0.1`. Source: <https://github.com/Einharr/SWG-Ghosts-proton>
 
 ```text
 MIT License
@@ -41,7 +41,7 @@ applicable license files of Proton, Wine, DXVK and vkd3d-proton (for example
 `LICENSE` and `LICENSE.OFL` in the runner folder).
 
 The build recipe (pinned dwproton base, Wine commit and the ole32 patch) is in
-[Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
+[Einharr/SWG-Ghosts-proton](https://github.com/Einharr/SWG-Ghosts-proton)
 (`build.sh`, `patches/`); the sources are the upstream projects linked there.
 Distributed binaries are provided as-is, without warranty.
 
@@ -61,8 +61,8 @@ The zipapp bundles urllib3, six, python-xlib and truststore under their own
 licenses. On first use UMU downloads the Steam Linux Runtime from Valve into
 `~/.local/share/umu`; it keeps its own licenses.
 
-## SWG Infinity
+## SWG Ghosts
 
 This project is an unofficial compatibility layer. It does not distribute SWG
-Infinity, its launcher or any game files; the launcher and the game files are
+Ghosts, its launcher or any game files; the launcher and the game files are
 downloaded from the official servers.

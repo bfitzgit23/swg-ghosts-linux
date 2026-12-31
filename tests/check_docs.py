@@ -83,14 +83,14 @@ def check_links(errors: list[str]) -> None:
 
 
 def check_cli_parity(errors: list[str]) -> None:
-    script = (ROOT / "bin/swg-infinity").read_text(encoding="utf-8")
+    script = (ROOT / "bin/swg-ghosts").read_text(encoding="utf-8")
     usage = script.split("usage() {", 1)[1]
     body = usage.split("<<'EOF'", 1)[1].split("\nEOF", 1)[0]
     commands = [m.group(1) for line in body.splitlines() if (m := USAGE_CMD_RE.match(line))]
     commands = [cmd for cmd in commands if cmd != "help"]
     readmes = {name: (ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "README.de.md")}
     for cmd in commands:
-        needle = f"`./bin/swg-infinity {cmd}`"
+        needle = f"`./bin/swg-ghosts {cmd}`"
         for name, text in readmes.items():
             if needle not in text:
                 errors.append(f"{name}: command '{cmd}' from usage() is not documented")

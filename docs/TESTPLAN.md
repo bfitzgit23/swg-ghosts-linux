@@ -1,6 +1,6 @@
 **English** | [Deutsch](TESTPLAN.de.md)
 
-# Test plan: SWG Infinity launcher on Linux (Fedora, Ubuntu, Arch and openSUSE)
+# Test plan: SWG Ghosts launcher on Linux (Fedora, Ubuntu, Arch and openSUSE)
 
 As of December 2026, v2.4.2. Successfully tested: Fedora 45 Workstation
 (GNOME) and Fedora 45 KDE Plasma on real hardware, Ubuntu 26.04 LTS (GNOME),
@@ -63,7 +63,7 @@ example a locally started QEMU VM), transfer the bundle manually:
 git bundle create /tmp/swg.bundle HEAD
 scp -P <port> /tmp/swg.bundle <user>@<vm-host>:~/
 ssh -p <port> <user>@<vm-host> \
-  "cd ~/swg-infinity-linux && git fetch ~/swg.bundle 'refs/heads/*:refs/remotes/transfer/*' && git checkout -B <branch> refs/remotes/transfer/<branch>"
+  "cd ~/swg-ghosts-linux && git fetch ~/swg.bundle 'refs/heads/*:refs/remotes/transfer/*' && git checkout -B <branch> refs/remotes/transfer/<branch>"
 ```
 
 ## Project requirements
@@ -77,7 +77,7 @@ ssh -p <port> <user>@<vm-host> \
 | 32-bit runtime | Fedora: `glibc.i686`, `gnutls.i686`, `mesa-libGL.i686`, Mesa/Vulkan packages (`i686`). Debian/Ubuntu: i386 multiarch (`dpkg --add-architecture i386`) with `libc6:i386`, `libgnutls30t64:i386`, `libgl1:i386`, `libglx-mesa0:i386`, `mesa-vulkan-drivers:i386`, `libvulkan1:i386`. Arch: multilib with `lib32-glibc`, `lib32-gnutls`, `lib32-mesa`, `lib32-vulkan-icd-loader` |
 | System | Fedora 45, Ubuntu 26.04, Arch Linux or openSUSE Tumbleweed, x86_64, about 28–31 GB free (VM disk for both branches ≥ 80 GB), at least 4 GB RAM (8 GB for GUI tests in the VM) |
 
-The full package list and order are in `bin/swg-infinity`
+The full package list and order are in `bin/swg-ghosts`
 (`install_packages_fedora`, `install_packages_debian`, `setup`).
 
 ## Test cases per VM
@@ -85,33 +85,33 @@ The full package list and order are in `bin/swg-infinity`
 ### 1. Code transfer and integrity (without installation)
 
 - `scripts/transfer-to-vms.sh --dry-run` on the host: SSH and bundle check OK.
-- On the VM after the transfer: `git -C ~/swg-infinity-linux status`,
+- On the VM after the transfer: `git -C ~/swg-ghosts-linux status`,
   `git rev-parse --abbrev-ref HEAD`, `git rev-parse HEAD` match the host.
 - No `config/local.env`, no SSH/Git keys, no logs in the target directory.
-- `bash -n bin/swg-infinity install.sh scripts/lib/common.sh tests/run.sh scripts/transfer-to-vms.sh`
+- `bash -n bin/swg-ghosts install.sh scripts/lib/common.sh tests/run.sh scripts/transfer-to-vms.sh`
 - `tests/run.sh` passes (needs `python3` with PyYAML, `bash`, `tar`, `grep`
   plus coreutils, findutils and diffutils).
-- `python3 tests/check_docs.py` passes and `./bin/swg-infinity version` prints
+- `python3 tests/check_docs.py` passes and `./bin/swg-ghosts version` prints
   the version from `CHANGELOG.md`.
 
 ### 2. Prerequisites and setup
 
-- `./bin/swg-infinity check` shows missing packages before the setup.
-- `./bin/swg-infinity setup` installs packages/runner, creates the prefix,
+- `./bin/swg-ghosts check` shows missing packages before the setup.
+- `./bin/swg-ghosts setup` installs packages/runner, creates the prefix,
   launcher, WebView2, game files and the Lutris entry.
 - Fedora: `dnf`, RPM package names with `i686` suffixes.
   Debian/Ubuntu: `apt-get`, i386 multiarch is enabled when needed.
   Arch: `pacman`, multilib is enabled when needed.
   SUSE: `zypper`, the 32-bit libraries are in the main repositories.
-- `./bin/swg-infinity doctor` reports 0 errors.
-- The Lutris entry `swg-infinity` exists in `lutris --list-games --json`
+- `./bin/swg-ghosts doctor` reports 0 errors.
+- The Lutris entry `swg-ghosts` exists in `lutris --list-games --json`
   (needs a graphical session; otherwise `doctor` wrongly reports "not registered").
 - Runner, WebView2 and prefix are under the expected paths in
-  `~/.local/share` and `~/Games/swg-infinity`.
+  `~/.local/share` and `~/Games/swg-ghosts`.
 
 ### 3. Start, launcher and display
 
-- `./bin/swg-infinity start` starts the proxy and the launcher through Lutris.
+- `./bin/swg-ghosts start` starts the proxy and the launcher through Lutris.
 - The launcher shows no white window; the WebView2 runtime is found and the
   login UI is usable.
 - Manifest and game downloads work, no `CDN_UNAVAILABLE`.
@@ -122,7 +122,7 @@ The full package list and order are in `bin/swg-infinity`
 - Closing the launcher window ends it without a crash
   (ole32 patch `RevokeDragDrop`).
 - GNOME: start under Wayland, update dialog with `zenity` (if an update is
-  available), HiDPI/scaling test with `./bin/swg-infinity scale 1.5`
+  available), HiDPI/scaling test with `./bin/swg-ghosts scale 1.5`
   and reset with `scale reset`.
 - KDE: start under Wayland/KWin, window and focus behaviour, the same
   proxy/download check; document differences from GNOME.
@@ -134,18 +134,18 @@ The full package list and order are in `bin/swg-infinity`
 - `curl --proxy http://127.0.0.1:18080 --cacert <ca.crt>` returns the
   manifest; a host that is not allowed is rejected.
 - The CA certificate and private key exist only under
-  `~/.local/state/swg-infinity-linux/tls` and in the Wine prefix, not in the
+  `~/.local/state/swg-ghosts-linux/tls` and in the Wine prefix, not in the
   Linux system CA store.
 - No tokens, passwords or credentials in the repo, VM home, shell histories
   or logs.
 
 ### 5. Update, sync and cleanup
 
-- `./bin/swg-infinity sync` checks the game files by MD5 and downloads only
+- `./bin/swg-ghosts sync` checks the game files by MD5 and downloads only
   what is missing.
-- `./bin/swg-infinity update` updates runner, launcher, WebView2 and the
+- `./bin/swg-ghosts update` updates runner, launcher, WebView2 and the
   Lutris entry idempotently.
-- `./bin/swg-infinity uninstall --yes` removes the installation cleanly
+- `./bin/swg-ghosts uninstall --yes` removes the installation cleanly
   without deleting the repo, `config/local.env` and system packages. The
   uninstall round runs on the Ubuntu VM (throwaway test object); on the
   Fedora VMs only after the GNOME/KDE comparison tests.
