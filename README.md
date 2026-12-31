@@ -1,17 +1,17 @@
 **English** | [Deutsch](README.de.md)
 
-[![CI](https://github.com/hoak2/swg-infinity-linux/actions/workflows/ci.yml/badge.svg)](https://github.com/hoak2/swg-infinity-linux/actions/workflows/ci.yml) [![Latest release](https://img.shields.io/github/v/release/hoak2/swg-infinity-linux)](https://github.com/hoak2/swg-infinity-linux/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/hoak2/swg-Ghosts-linux/actions/workflows/ci.yml/badge.svg)](https://github.com/hoak2/swg-Ghosts-linux/actions/workflows/ci.yml) [![Latest release](https://img.shields.io/github/v/release/hoak2/swg-Ghosts-linux)](https://github.com/hoak2/swg-Ghosts-linux/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-# SWG Infinity Launcher on Linux
+# SWG Ghosts Launcher on Linux
 
-Install and use the **SWG Infinity** launcher on Linux with Lutris, Proton and
+Install and use the **SWG Ghosts** launcher on Linux with Lutris, Proton and
 a pinned WebView2 Fixed Version Runtime, to play on
-[SWG Infinity](https://www.swginfinity.com/) – the largest and most active
+[SWG Ghosts](https://swg-ghosts.online/)) – the largest and most active
 Pre-Combat Upgrade (Pre-CU) Star Wars Galaxies emulator server, running on the
 open-source SWGEmu platform. One command installs everything the Windows
 launcher needs and registers the game in Lutris.
 
-![SWG Infinity on Linux](docs/designer.webp)
+![SWG Ghosts on Linux](docs/designer.webp)
 
 ## Contents
 
@@ -59,7 +59,7 @@ Other distributions based on these families may work as well.
 - Immutable Fedora variants (Bazzite, Silverblue, Kinoite): missing packages
   are layered with `rpm-ostree`, which can require a reboot.
 - The Steam Deck is not supported. For the Deck, use the independent project
-  [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
+  [Einharr/SWG-Ghosts-proton](https://github.com/Einharr/SWG-Ghosts-proton)
   (Steam-based installer with its own patched Proton runner), which inspired
   parts of this project.
 - Integrated GPUs are supported; a dedicated graphics card is not required.
@@ -98,10 +98,10 @@ Run all commands as a regular user, not as root.
 On a fresh system, one command is enough:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hoak2/swg-infinity-linux/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/hoak2/swg-Ghosts-linux/main/install.sh | bash
 ```
 
-It clones the repository to `~/swg-infinity-linux` (or updates an existing
+It clones the repository to `~/swg-Ghosts-linux` (or updates an existing
 clone) and starts the setup. A password prompt appears when the system
 packages are installed. The script can be read in [install.sh](install.sh);
 to use another directory, set `SWG_INSTALL_DIR`.
@@ -109,22 +109,22 @@ to use another directory, set `SWG_INSTALL_DIR`.
 Then start the game:
 
 ```bash
-cd ~/swg-infinity-linux && ./bin/swg-infinity start
+cd ~/swg-Ghosts-linux && ./bin/swg-Ghosts start
 ```
 
-Sign in to the launcher, select the **SWG Infinity** galaxy and choose your
+Sign in to the launcher, select the **SWG Ghosts** galaxy and choose your
 character:
 
 | Select the galaxy | Choose your character |
 | --- | --- |
-| ![Select the SWG Infinity galaxy](docs/game-galaxy-selection.png) | ![Choose your character](docs/game-character-selection.png) |
+| ![Select the SWG Ghosts galaxy](docs/game-galaxy-selection.png) | ![Choose your character](docs/game-character-selection.png) |
 
 ### Manual install
 
 ```bash
-git clone https://github.com/hoak2/swg-infinity-linux.git
-cd swg-infinity-linux
-./bin/swg-infinity setup
+git clone https://github.com/hoak2/swg-Ghosts-linux.git
+cd swg-Ghosts-linux
+./bin/swg-Ghosts setup
 ```
 
 ### What the setup does
@@ -137,9 +137,9 @@ directory:
 2. Downloads the pinned runner `SWG-Proton-11.0-13-patched` and verifies its
    SHA-256 checksum.
 3. Installs UMU if needed and verifies its SHA-256 checksum.
-4. Creates a 64-bit Wine prefix at `~/Games/swg-infinity` through UMU and
+4. Creates a 64-bit Wine prefix at `~/Games/swg-Ghosts` through UMU and
    Proton. On first use, UMU downloads the Steam runtime (about 700 MB).
-5. Downloads the Infinity Launcher.
+5. Downloads the Ghosts Launcher.
 6. Extracts the launcher and anti-cheat files into the prefix.
 7. Downloads the pinned WebView2 Fixed Version Runtime, verifies its SHA-256
    checksum and makes it available to the launcher.
@@ -152,13 +152,13 @@ skipped.
 
 | Component | Location |
 | --- | --- |
-| Wine prefix | `~/Games/swg-infinity` |
+| Wine prefix | `~/Games/swg-Ghosts` |
 | Runner | `~/.local/share/lutris/runners/wine/SWG-Proton-11.0-13-patched` |
 | UMU | `~/.local/share/lutris/runtime/umu/umu-run` |
 | Steam runtime | `~/.local/share/umu` |
-| WebView2 runtime | `~/.local/share/swg-infinity/webview2-fixed` |
-| Download cache | `~/.cache/swg-infinity-linux` |
-| State and TLS certificates | `~/.local/state/swg-infinity-linux` |
+| WebView2 runtime | `~/.local/share/swg-Ghosts/webview2-fixed` |
+| Download cache | `~/.cache/swg-Ghosts-linux` |
+| State and TLS certificates | `~/.local/state/swg-Ghosts-linux` |
 
 ### The components
 
@@ -195,23 +195,23 @@ set with `SWG_UMU_RUN`.
 ## Usage
 
 Run the commands from the repository directory. The setup also creates the
-symlink `~/.local/bin/swg-infinity` if no file exists there, so the commands
+symlink `~/.local/bin/swg-Ghosts` if no file exists there, so the commands
 work from any directory as long as `~/.local/bin` is in your `PATH`.
 
 | Command | Description |
 | --- | --- |
-| `./bin/swg-infinity setup` | Runs the full setup (first install or repair) |
-| `./bin/swg-infinity start` | Starts the local proxy and the launcher through Lutris |
-| `./bin/swg-infinity update` | Updates the runner, UMU, launcher, WebView2 runtime, game files and Lutris entry |
-| `./bin/swg-infinity sync` | Checks the game files by MD5 and downloads missing or changed ones |
-| `./bin/swg-infinity doctor` | Checks the installation and lists errors |
-| `./bin/swg-infinity check` | Checks the prerequisites without changing anything |
-| `./bin/swg-infinity scale` | Shows or changes the launcher scaling |
-| `./bin/swg-infinity hide-clutter` | Hides Wine's built-in helper entries (WordPad, Minesweeper, ...) from the application menu |
-| `./bin/swg-infinity version` | Shows the installed version |
-| `./bin/swg-infinity self-update` | Updates this tool with `git pull` |
-| `./bin/swg-infinity steam-add` | Adds the game to Steam as a non-Steam game |
-| `./bin/swg-infinity uninstall` | Removes the installation |
+| `./bin/swg-Ghosts setup` | Runs the full setup (first install or repair) |
+| `./bin/swg-Ghosts start` | Starts the local proxy and the launcher through Lutris |
+| `./bin/swg-Ghosts update` | Updates the runner, UMU, launcher, WebView2 runtime, game files and Lutris entry |
+| `./bin/swg-Ghosts sync` | Checks the game files by MD5 and downloads missing or changed ones |
+| `./bin/swg-Ghosts doctor` | Checks the installation and lists errors |
+| `./bin/swg-Ghosts check` | Checks the prerequisites without changing anything |
+| `./bin/swg-Ghosts scale` | Shows or changes the launcher scaling |
+| `./bin/swg-Ghosts hide-clutter` | Hides Wine's built-in helper entries (WordPad, Minesweeper, ...) from the application menu |
+| `./bin/swg-Ghosts version` | Shows the installed version |
+| `./bin/swg-Ghosts self-update` | Updates this tool with `git pull` |
+| `./bin/swg-Ghosts steam-add` | Adds the game to Steam as a non-Steam game |
+| `./bin/swg-Ghosts uninstall` | Removes the installation |
 
 Before the first setup, `check` also reports programs as missing that the
 setup installs itself.
@@ -221,7 +221,7 @@ setup installs itself.
 
 ### Steam shortcut
 
-`./bin/swg-infinity steam-add` adds SWG Infinity to Steam as a non-Steam game.
+`./bin/swg-Ghosts steam-add` adds SWG Ghosts to Steam as a non-Steam game.
 Steam only starts the `start` command; the game still runs through Lutris. If
 Steam is running, the command asks to close it and restarts it afterwards. A
 backup of `shortcuts.vdf` is created before every change, and running the
@@ -258,7 +258,7 @@ cp config/local.env.example config/local.env
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| `SWG_PREFIX` | Path of the Wine prefix | `~/Games/swg-infinity` |
+| `SWG_PREFIX` | Path of the Wine prefix | `~/Games/swg-Ghosts` |
 | `SWG_WINE_VERSION` | Name of the runner directory | `SWG-Proton-11.0-13-patched` |
 | `SWG_LUTRIS_RUNNER_DIR` | Directory that contains the runners | `~/.local/share/lutris/runners/wine` |
 | `SWG_AUTO_UPDATE_CHECK` | `false` disables the update prompt at start | `true` |
@@ -277,9 +277,9 @@ On high-DPI displays the launcher can be too small. `scale` sets its size
 permanently. No value is set by default, which corresponds to 1.0:
 
 ```bash
-./bin/swg-infinity scale          # show the current value
-./bin/swg-infinity scale 1.5      # for example 1.25, 1.5 or 2.0
-./bin/swg-infinity scale reset    # back to 1.0
+./bin/swg-Ghosts scale          # show the current value
+./bin/swg-Ghosts scale 1.5      # for example 1.25, 1.5 or 2.0
+./bin/swg-Ghosts scale reset    # back to 1.0
 ```
 
 The value applies to the whole Wine prefix, so it enlarges the launcher and
@@ -303,18 +303,18 @@ with local changes in the repository or without a way to show a dialog, the
 game starts without asking. The prompt can be turned off with
 `SWG_AUTO_UPDATE_CHECK=false` in `config/local.env`.
 
-After an update, run `./bin/swg-infinity update` if the runner or launcher
+After an update, run `./bin/swg-Ghosts update` if the runner or launcher
 version has changed.
 
 ### Updating the game components
 
-`./bin/swg-infinity update` performs these steps:
+`./bin/swg-Ghosts update` performs these steps:
 
 1. Checks the patched `SWG-Proton-11.0-13-patched` runner; an existing
    installation is kept as it is.
 2. Checks UMU and installs it if it is missing or not working.
 3. Checks the Wine prefix; an incomplete prefix is initialized through UMU.
-4. Downloads the current Infinity Launcher; a new file only replaces the
+4. Downloads the current Ghosts Launcher; a new file only replaces the
    existing launcher installation.
 5. Checks the pinned WebView2 runtime and updates it when the version changes.
 6. Downloads the current SWG manifest with Linux `curl`.
@@ -322,19 +322,19 @@ version has changed.
 8. Updates the Lutris configuration.
 
 The launcher can also download game updates itself through the local proxy. If
-that fails, `./bin/swg-infinity sync` downloads the game files directly.
+that fails, `./bin/swg-Ghosts sync` downloads the game files directly.
 
 ### Uninstall
 
 ```bash
-./bin/swg-infinity uninstall                # asks first
-./bin/swg-infinity uninstall --yes          # without confirmation
-./bin/swg-infinity uninstall --keep-prefix  # keep the prefix incl. game files
-./bin/swg-infinity uninstall --keep-cache   # keep the download cache
+./bin/swg-Ghosts uninstall                # asks first
+./bin/swg-Ghosts uninstall --yes          # without confirmation
+./bin/swg-Ghosts uninstall --keep-prefix  # keep the prefix incl. game files
+./bin/swg-Ghosts uninstall --keep-cache   # keep the download cache
 ```
 
 `uninstall` removes the Lutris entry, the Steam shortcut, the runner, the
-WebView2 runtime, the local TLS certificates, the `~/.local/bin/swg-infinity`
+WebView2 runtime, the local TLS certificates, the `~/.local/bin/swg-Ghosts`
 symlink created by the setup, the Wine prefix with the game files and the
 download cache. It does not remove everything: the repository,
 `config/local.env`, the system packages, UMU and the Steam runtime in
@@ -345,7 +345,7 @@ download cache. It does not remove everything: the repository,
 Run a check first:
 
 ```bash
-./bin/swg-infinity doctor
+./bin/swg-Ghosts doctor
 ```
 
 For detailed Lutris logs, start Lutris with `lutris -d`. The logs of the
@@ -354,7 +354,7 @@ launcher and of Lutris are stored in their respective program data folders.
 | Problem | Solution |
 | --- | --- |
 | The launcher window stays white | See [White launcher window](TROUBLESHOOTING.md#white-launcher-window) |
-| The launcher reports `CDN_UNAVAILABLE` or interrupted downloads | Start the game with `./bin/swg-infinity start` so that the launcher uses the local proxy, or run `./bin/swg-infinity sync`. See [Launcher reports CDN errors](TROUBLESHOOTING.md#launcher-reports-cdn-errors-when-downloading-the-game) |
+| The launcher reports `CDN_UNAVAILABLE` or interrupted downloads | Start the game with `./bin/swg-Ghosts start` so that the launcher uses the local proxy, or run `./bin/swg-Ghosts sync`. See [Launcher reports CDN errors](TROUBLESHOOTING.md#launcher-reports-cdn-errors-when-downloading-the-game) |
 | The UMU installation fails | See [UMU installation fails](TROUBLESHOOTING.md#umu-installation-fails) |
 | The launcher or the game has the wrong size | See [Launcher scaling](#launcher-scaling) and [Game too small or too large](TROUBLESHOOTING.md#game-too-small-or-too-large-zoom-in-game) |
 | The mouse pointer is offset or wrong in the launcher (for example a double arrow) | Check the desktop scaling first; see [Mouse pointer offset in the launcher](TROUBLESHOOTING.md#mouse-pointer-offset-in-the-launcher). The Lutris profile already disables mouse warping. |
@@ -381,21 +381,21 @@ launcher and of Lutris are stored in their respective program data folders.
 
 **Local proxy.** `start` runs a proxy on `127.0.0.1:18080`. It is only
 reachable from this computer and stops when the launcher closes. It accepts
-connections only to `updater.swginfinity.com`, `api2.swginfinity.com` and
+connections only to `updater.swgGhosts.com`, `api2.swgGhosts.com` and
 `repo.steampowered.com` and rejects everything else. Game file URLs from the
-manifest must use HTTPS and one of these hosts or `cdn.swginfinity.com`. The
+manifest must use HTTPS and one of these hosts or `cdn.swgGhosts.com`. The
 launcher is configured to use this proxy for its manifest, update and game
 file requests.
 
 **Local certificate.** The proxy uses a certificate authority that is created
 on your machine. It is trusted only inside the game's Wine prefix, not in the
 system or in your browser. The keys are stored with restricted permissions in
-`~/.local/state/swg-infinity-linux/tls` and are removed by `uninstall`.
+`~/.local/state/swg-Ghosts-linux/tls` and are removed by `uninstall`.
 
 **Downloads.** The runner, UMU and the WebView2 runtime are checked against
 pinned SHA-256 checksums before they are installed. Game files are checked
 against the MD5 sums in the SWG manifest. The launcher itself is downloaded
-over HTTPS from the SWG Infinity update server.
+over HTTPS from the SWG Ghosts update server.
 
 **Network access.** The scripts connect to the internet only to download
 these components, the game files and the Steam runtime, to fetch the Steam
@@ -416,12 +416,12 @@ keys are stored, and how to report a vulnerability.
 ## Support and feedback
 
 Bug reports and questions are welcome in the
-[GitHub issues](https://github.com/hoak2/swg-infinity-linux/issues). Please do
+[GitHub issues](https://github.com/hoak2/swg-Ghosts-linux/issues). Please do
 not open a public issue for a suspected security vulnerability; report it
 privately as described in [SECURITY.md](SECURITY.md#reporting-a-security-issue).
 
-When reporting a problem, include the output of `./bin/swg-infinity version`
-and `./bin/swg-infinity doctor`, your distribution and desktop, and the
+When reporting a problem, include the output of `./bin/swg-Ghosts version`
+and `./bin/swg-Ghosts doctor`, your distribution and desktop, and the
 relevant log lines.
 
 ## Contributing
@@ -469,23 +469,23 @@ their own licenses. The license texts and notices are in
 | WebView2 Fixed Version Runtime | Microsoft license, see [WEBVIEW2-LICENSE.txt](WEBVIEW2-LICENSE.txt) | Redistributed with release `v1.0.1` |
 | UMU (umu-launcher) | GPLv3 | Downloaded from the official GitHub release |
 | Steam Linux Runtime | Valve | Downloaded by UMU |
-| Infinity Launcher and game files | SWG Infinity | Downloaded from the official servers |
+| Ghosts Launcher and game files | SWG Ghosts | Downloaded from the official servers |
 
 ### Acknowledgements
 
 - **[Einharr](https://github.com/Einharr)** – for the patched Proton runner
   and the trimmed WebView2 package from
-  [Einharr/SWG-infinity-proton](https://github.com/Einharr/SWG-infinity-proton)
+  [Einharr/SWG-Ghosts-proton](https://github.com/Einharr/SWG-Ghosts-proton)
   (MIT license). The runner is Einharr's build `SWG-Proton-1-test1`, renamed
   to `SWG-Proton-11.0-13-patched`.
 - **Microsoft** – for the WebView2 runtime (Fixed Version Runtime, Microsoft
   Edge WebView2). The license notice is in
   [WEBVIEW2-LICENSE.txt](WEBVIEW2-LICENSE.txt); see also the
   [WebView2 documentation](https://developer.microsoft.com/en-us/microsoft-edge/webview2).
-- **SWG Infinity** – [swginfinity.com](https://swginfinity.com)
+- **SWG Ghosts** – [swgGhosts.com](https://swgGhosts.com)
 - **SWGEmu** – for the emulator project and its community:
   [swgemu.com](https://www.swgemu.com)
-- **Grumic** – for the community guide in the SWG Infinity Discord with the
+- **Grumic** – for the community guide in the SWG Ghosts Discord with the
   historical initial configuration (GE-Proton, disabled fsync, WebView2).
   GE-Proton is not required by this setup.
 - Valve (Proton), GloriousEggroll, the
@@ -495,5 +495,5 @@ their own licenses. The license texts and notices are in
 ### About this project
 
 This is an unofficial community project that installs and runs the SWG
-Infinity launcher on Linux. It is not affiliated with SWG Infinity or SWGEmu.
+Ghosts launcher on Linux. It is not affiliated with SWG Ghosts or SWGEmu.
 Created with the help of GitHub Copilot.
