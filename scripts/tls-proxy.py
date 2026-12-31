@@ -101,6 +101,23 @@ class ProxyHandler(socketserver.StreamRequestHandler):
             self._handle_https_request(parsed.hostname)
         except (BrokenPipeError, ConnectionResetError, ssl.SSLError, socket.timeout):
             pass
+        finally:
+            # Close the TLS layer cleanly (close_notify). Without this, clients
+            # such as curl report "unexpected eof" and fail the request.
+            for stream in (self.wfile, self.rfile):
+                try:
+                    stream.close()
+                except OSError:
+                    pass
+            try:
+                self.connection.settimeout(5)
+                self.connection.unwrap()
+            except (OSError, ssl.SSLError, ValueError):
+                pass
+            try:
+                self.connection.close()
+            except OSError:
+                pass
 
     def _handle_https_request(self, host: str) -> None:
         try:

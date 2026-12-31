@@ -493,6 +493,7 @@ configure_lutris() {
 
   local database="${SWG_XDG_DATA_HOME}/lutris/pga.db"
 
+  local proxy_port="${1:-18080}"
   lutris --list-games --json >/dev/null 2>&1
   python3 "${SWG_PROJECT_DIR}/scripts/register-lutris.py" \
     "${database}" \
@@ -501,7 +502,8 @@ configure_lutris() {
     "${SWG_LUTRIS_GAME_SLUG}" \
     "${SWG_PREFIX}" \
     "${SWG_WEBVIEW2_DIR}" \
-    "${SWG_WINE_BIN}"
+    "${SWG_WINE_BIN}" \
+    --proxy-port "${proxy_port}"
 
   lutris --list-games --json 2>/dev/null \
     | jq -e --arg slug "${SWG_LUTRIS_GAME_SLUG}" 'any(.[]; .slug == $slug)' >/dev/null \
@@ -756,6 +758,28 @@ wait_for_launcher_exit() {
   fi
 }
 
+# Pick the proxy port. Use 18080 when it is free; if another program (for
+# example a running SWG Infinity proxy) holds it, use any free port instead,
+# so the start does not fail with "Address already in use".
+pick_proxy_port() {
+  python3 - <<'PY'
+import errno
+import socket
+
+for candidate in (18080, 0):
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        sock.bind(("127.0.0.1", candidate))
+        print(sock.getsockname()[1])
+        break
+    except OSError as error:
+        if error.errno != errno.EADDRINUSE:
+            raise
+    finally:
+        sock.close()
+PY
+}
+
 start() {
   check_for_update
   prefix_is_initialized \
@@ -765,11 +789,14 @@ start() {
   require_command python3
 
   local tls_dir="${SWG_STATE_DIR}/tls"
-  local proxy_port=18080
+  local proxy_port
+  proxy_port="$(pick_proxy_port)"
+  [[ -n "${proxy_port}" ]] || die "Could not find a free port for the local TLS proxy."
   mapfile -t tls_files < <(
     python3 "${SWG_PROJECT_DIR}/scripts/prepare-tls-proxy.py" \
       "${tls_dir}" \
-      "${SWG_PREFIX}"
+      "${SWG_PREFIX}" \
+      --proxy-port "${proxy_port}"
   )
   [[ "${#tls_files[@]}" -eq 3 ]] || die "Could not generate TLS proxy data."
   if [[ -n "${SWG_LAUNCHER_SCALE:-}" ]]; then
@@ -802,7 +829,7 @@ start() {
   kill -0 "${SWG_TLS_PROXY_PID}" 2>/dev/null \
     || die "Could not start the local TLS proxy."
 
-  configure_lutris
+  configure_lutris "${proxy_port}"
   local lutris_already_running=false
   if pgrep -u "${EUID}" -f "(^|/)lutris($| )" >/dev/null 2>&1; then
     lutris_already_running=true

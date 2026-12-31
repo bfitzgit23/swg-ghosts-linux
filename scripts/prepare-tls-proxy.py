@@ -16,6 +16,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("state_dir", type=Path)
     parser.add_argument("prefix", type=Path)
+    parser.add_argument("--proxy-port", type=int, default=18080)
     return parser.parse_args()
 
 
@@ -250,7 +251,7 @@ def main() -> None:
     proxy_block = (
         f"{proxy_key} {timestamp}\n"
         f'#time={timestamp:x}\n"ProxyEnable"=dword:00000001\n'
-        '"ProxyServer"="http://127.0.0.1:18080"\n'
+        f'"ProxyServer"="http://127.0.0.1:{args.proxy_port}"\n'
         '"ProxyOverride"="<local>"\n'
     )
     text = user_reg.read_text(encoding="utf-8", errors="surrogateescape")

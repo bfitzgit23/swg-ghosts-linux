@@ -16,6 +16,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("prefix", type=Path)
     parser.add_argument("webview_dir", type=Path)
     parser.add_argument("wine_bin", type=Path)
+    parser.add_argument("--proxy-port", type=int, default=18080)
     return parser.parse_args()
 
 
@@ -95,6 +96,7 @@ def main() -> None:
         "$SWG_CA_CERT": ca_cert,
     }
     config = args.source_config.read_text(encoding="utf-8")
+    config = config.replace("127.0.0.1:18080", f"127.0.0.1:{args.proxy_port}")
     # JSON strings are valid YAML scalars, so every path is quoted and escaped.
     for placeholder, value in replacements.items():
         config = config.replace(placeholder, json.dumps(value))
