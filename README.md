@@ -1,6 +1,4 @@
-**English** | [Deutsch](README.de.md)
-
-[![CI](https://github.com/hoak2/swg-Ghosts-linux/actions/workflows/ci.yml/badge.svg)](https://github.com/hoak2/swg-Ghosts-linux/actions/workflows/ci.yml) [![Latest release](https://img.shields.io/github/v/release/hoak2/swg-Ghosts-linux)](https://github.com/hoak2/swg-Ghosts-linux/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+**English**
 
 # SWG Ghosts Launcher on Linux
 
